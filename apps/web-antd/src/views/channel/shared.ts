@@ -109,7 +109,7 @@ export const RETURN_VERIFY_LABELS: Record<string, string> = {
 };
 
 export const AMOUNT_LIMIT_MODE_LABELS: Record<string, string> = {
-  single: '单笔',
+  single: '重置',
   intercept: '拦截',
 };
 

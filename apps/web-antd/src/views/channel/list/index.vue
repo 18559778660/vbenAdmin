@@ -47,7 +47,6 @@ import {
   AMOUNT_LIMIT_MODE_LABELS,
   CARD_BRAND_LABELS,
   COLLECT_RULE_LABELS,
-  INTERCEPT_MODE_LABELS,
   MIXER_OPTIONS,
   money,
   ORDER_NO_MODE_LABELS,
@@ -748,7 +747,12 @@ onMounted(() => {
           <template v-else-if="column.key === 'intercept'">
             <div class="text-xs leading-5 text-red-500">
               <div>
-                模式: {{ INTERCEPT_MODE_LABELS[record.interceptMode] }} | 货币:
+                模式:
+                {{
+                  AMOUNT_LIMIT_MODE_LABELS[record.amountLimitMode] ||
+                  record.amountLimitMode
+                }}
+                | 货币:
                 {{ record.interceptCurrency }}
               </div>
               <div>
@@ -1173,7 +1177,7 @@ onMounted(() => {
                 placeholder="请选择金额限制模式"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                单笔：超过 120 只收 120；拦截：超过 120 不收
+                重置：超过 120 只收 120；拦截：超过 120 不收
               </div>
             </FormItem>
             <FormItem label="限制最大金额">
