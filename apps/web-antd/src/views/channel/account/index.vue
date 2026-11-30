@@ -43,15 +43,14 @@ import {
 } from '#/api';
 
 import {
+  AMOUNT_LIMIT_MODE_LABELS,
   CARD_BRAND_LABELS,
-  INTERCEPT_MODE_LABELS,
   money,
   SUCCESS_MODE_LABELS,
   toOptions,
   validateInterceptRange,
 } from '../shared';
 import {
-  ACCOUNT_LIMIT_MODE_LABELS,
   ENVIRONMENT_OPTIONS,
   PLATFORM_CODE_PAYPAL,
   PLATFORM_CODE_STRIPE,
@@ -169,9 +168,7 @@ const currencyOptions = ref<{ label: string; value: string }[]>([]);
 const countryOptions = ref<{ label: string; value: string }[]>([]);
 const cardTypeOptions = ref<{ label: string; value: string }[]>([]);
 
-const limitModeOptions = Object.entries(ACCOUNT_LIMIT_MODE_LABELS).map(
-  ([value, label]) => ({ label, value }),
-);
+const limitModeOptions = toOptions(AMOUNT_LIMIT_MODE_LABELS);
 
 const channelFilterOptions = computed(() => [
   { label: '全部', value: undefined },
@@ -914,9 +911,8 @@ onMounted(async () => {
                   模式
                   <span class="text-red-500">
                     {{
-                      ACCOUNT_LIMIT_MODE_LABELS[record.interceptMode] ||
-                      INTERCEPT_MODE_LABELS[record.interceptMode] ||
-                      record.interceptMode
+                      AMOUNT_LIMIT_MODE_LABELS[record.amountLimitMode] ||
+                      record.amountLimitMode
                     }}
                   </span>
                   <span class="mx-1">|</span>

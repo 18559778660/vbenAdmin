@@ -14,7 +14,7 @@ export namespace ChannelGroupApi {
     payFrequencyDays: number;
     failLimitCount: number;
     successLimitCount: number;
-    interceptMode: string;
+    amountLimitMode: string;
     interceptCurrency: string;
     interceptMax: number;
     interceptMin: number;
@@ -48,7 +48,7 @@ export namespace ChannelGroupApi {
     payFrequencyDays?: number;
     failLimitCount?: number;
     successLimitCount?: number;
-    interceptMode?: string;
+    amountLimitMode?: string;
     interceptCurrency?: string;
     interceptMax?: number;
     interceptMin?: number;
@@ -69,7 +69,7 @@ export namespace ChannelGroupApi {
     payFrequencyDays?: number;
     failLimitCount?: number;
     successLimitCount?: number;
-    interceptMode?: string;
+    amountLimitMode?: string;
     interceptCurrency?: string;
     interceptMax?: number;
     interceptMin?: number;

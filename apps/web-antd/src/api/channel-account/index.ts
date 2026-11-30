@@ -21,7 +21,6 @@ export namespace ChannelAccountApi {
     dailyAmountLimit: number;
     dailyRecvCount: number;
     dailyRecvAmount: number;
-    interceptMode: string;
     interceptCurrency: string;
     interceptMax: number;
     interceptMin: number;

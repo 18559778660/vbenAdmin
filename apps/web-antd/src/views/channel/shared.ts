@@ -29,7 +29,6 @@ export type ChannelRow = {
   interceptCurrency: string;
   interceptMax: number;
   interceptMin: number;
-  interceptMode: string;
   mixers: string[];
   mutualHoldAmount: number;
   name: string;
@@ -82,11 +81,6 @@ export const PAYMENT_MODE_OPTIONS = [
   { label: '系统内嵌', value: 'embedded' },
 ];
 
-export const INTERCEPT_MODE_LABELS: Record<string, string> = {
-  reset: '重置',
-  keep: '保持',
-};
-
 export const SUCCESS_MODE_LABELS: Record<string, string> = {
   unlimited: '不限制',
   limited: '限制',
@@ -109,7 +103,7 @@ export const RETURN_VERIFY_LABELS: Record<string, string> = {
 };
 
 export const AMOUNT_LIMIT_MODE_LABELS: Record<string, string> = {
-  single: '重置',
+  reset: '重置',
   intercept: '拦截',
 };
 
@@ -192,7 +186,6 @@ function baseRow(
     dailyAmountLimit: 0,
     dailyRecvCount: 0,
     dailyRecvAmount: 0,
-    interceptMode: 'reset',
     interceptCurrency: 'USD',
     interceptMax: 0,
     interceptMin: 0,
@@ -221,7 +214,7 @@ function baseRow(
     successCount: 0,
     failAutoClose: 0,
     mutualHoldAmount: 0,
-    amountLimitMode: 'single',
+    amountLimitMode: 'reset',
     calcCurrency: 'USD',
     allowCountries: [],
     accountCount: 0,
@@ -279,7 +272,6 @@ export const mockChannelList = ref<ChannelRow[]>([
     dailyAmountLimit: 5000,
     dailyRecvCount: 80,
     dailyRecvAmount: 21_000,
-    interceptMode: 'keep',
     interceptMax: 2000,
     interceptMin: 10,
     paymentMode: 'checkout',

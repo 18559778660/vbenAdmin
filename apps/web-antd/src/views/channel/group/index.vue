@@ -40,8 +40,8 @@ import {
   updateChannelGroup,
 } from '#/api/channel-group';
 
-import { ACCOUNT_LIMIT_MODE_LABELS } from '../account/shared';
 import {
+  AMOUNT_LIMIT_MODE_LABELS,
   CARD_BRAND_LABELS,
   COLLECT_RULE_LABELS,
   toOptions,
@@ -69,7 +69,7 @@ const groupForm = reactive({
   payFrequencyDays: 1,
   failLimitCount: 1,
   successLimitCount: 3,
-  interceptMode: 'reset',
+  amountLimitMode: 'reset',
   interceptCurrency: 'USD',
   interceptMax: 0,
   interceptMin: 0,
@@ -116,9 +116,7 @@ const channelFilterOptions = computed(() => [
 ]);
 
 const collectRuleOptions = toOptions(COLLECT_RULE_LABELS);
-const amountLimitModeOptions = Object.entries(ACCOUNT_LIMIT_MODE_LABELS).map(
-  ([value, label]) => ({ label, value }),
-);
+const amountLimitModeOptions = toOptions(AMOUNT_LIMIT_MODE_LABELS);
 
 const formTitle = computed(() => (editingId.value ? '编辑' : '新增'));
 const isEditing = computed(() => editingId.value !== null);
@@ -258,7 +256,7 @@ function resetGroupForm() {
   groupForm.payFrequencyDays = 1;
   groupForm.failLimitCount = 1;
   groupForm.successLimitCount = 3;
-  groupForm.interceptMode = 'reset';
+  groupForm.amountLimitMode = 'reset';
   groupForm.interceptCurrency = currencyOptions.value[0]?.value || 'USD';
   groupForm.interceptMax = 0;
   groupForm.interceptMin = 0;
@@ -281,7 +279,7 @@ function fillGroupForm(row: ChannelGroupRow) {
   groupForm.payFrequencyDays = row.payFrequencyDays;
   groupForm.failLimitCount = row.failLimitCount;
   groupForm.successLimitCount = row.successLimitCount;
-  groupForm.interceptMode = row.interceptMode;
+  groupForm.amountLimitMode = row.amountLimitMode;
   groupForm.interceptCurrency = row.interceptCurrency;
   groupForm.interceptMax = row.interceptMax;
   groupForm.interceptMin = row.interceptMin;
@@ -305,7 +303,7 @@ function buildFormPayload() {
     payFrequencyDays: groupForm.payFrequencyDays,
     failLimitCount: groupForm.failLimitCount,
     successLimitCount: groupForm.successLimitCount,
-    interceptMode: groupForm.interceptMode,
+    amountLimitMode: groupForm.amountLimitMode,
     interceptCurrency: groupForm.interceptCurrency,
     interceptMax: groupForm.interceptMax,
     interceptMin: groupForm.interceptMin,
@@ -614,8 +612,8 @@ onMounted(() => {
                 模式:
                 <span class="text-red-500">
                   {{
-                    ACCOUNT_LIMIT_MODE_LABELS[record.interceptMode] ||
-                    record.interceptMode
+                    AMOUNT_LIMIT_MODE_LABELS[record.amountLimitMode] ||
+                    record.amountLimitMode
                   }}
                 </span>
                 <span class="mx-1">|</span>
@@ -740,7 +738,7 @@ onMounted(() => {
         </FormItem>
         <FormItem label="金额限制模式">
           <Select
-            v-model:value="groupForm.interceptMode"
+            v-model:value="groupForm.amountLimitMode"
             :options="amountLimitModeOptions"
             placeholder="请选择"
           />

@@ -29,7 +29,6 @@ export type ChannelAccountRow = {
   interceptCurrency: string;
   interceptMax: number;
   interceptMin: number;
-  interceptMode: string;
   maxSuccessCount: number;
   merchantId: string;
   payFrequency: number;
@@ -49,11 +48,6 @@ export type ChannelAccountRow = {
   totalReceived: number;
   unpaidClosed: boolean;
   webSecret: string;
-};
-
-export const ACCOUNT_LIMIT_MODE_LABELS: Record<string, string> = {
-  reset: '重置',
-  intercept: '拦截',
 };
 
 export const RESET_HOUR_OPTIONS = Array.from({ length: 24 }, (_, hour) => ({
@@ -121,7 +115,6 @@ export const mockAccountList = ref<ChannelAccountRow[]>([
     dailyAmountLimit: 8000,
     dailyRecvCount: 7,
     dailyRecvAmount: 531.09,
-    interceptMode: 'reset',
     interceptCurrency: 'USD',
     interceptMax: 150,
     interceptMin: 0,
@@ -170,7 +163,6 @@ export const mockAccountList = ref<ChannelAccountRow[]>([
     dailyAmountLimit: 3000,
     dailyRecvCount: 3,
     dailyRecvAmount: 420,
-    interceptMode: 'keep',
     interceptCurrency: 'USD',
     interceptMax: 80,
     interceptMin: 1,
@@ -217,7 +209,6 @@ export const mockAccountList = ref<ChannelAccountRow[]>([
     dailyAmountLimit: 500,
     dailyRecvCount: 0,
     dailyRecvAmount: 0,
-    interceptMode: 'reset',
     interceptCurrency: 'USD',
     interceptMax: 50,
     interceptMin: 0,

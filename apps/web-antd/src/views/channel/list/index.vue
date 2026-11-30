@@ -127,7 +127,7 @@ const editForm = reactive({
   dailyAmountLimit: 0,
   payFrequency: 0,
   failCount: 0,
-  amountLimitMode: 'single',
+  amountLimitMode: 'reset',
   interceptMax: 0,
   currencies: [] as string[],
   allowCountries: [] as string[],

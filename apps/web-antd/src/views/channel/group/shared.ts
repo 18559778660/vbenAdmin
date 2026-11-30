@@ -1,6 +1,7 @@
 export type ChannelGroupRow = {
   allowCardTypes: string[];
   allowCountries: string[];
+  amountLimitMode: string;
   autoShip: boolean;
   availableAccountCount: number;
   balance: number;
@@ -21,7 +22,6 @@ export type ChannelGroupRow = {
   interceptCurrency: string;
   interceptMax: number;
   interceptMin: number;
-  interceptMode: string;
   memberCount: number;
   name: string;
   oldCustomerDays: number;
