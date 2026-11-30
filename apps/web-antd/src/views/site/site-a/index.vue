@@ -58,6 +58,25 @@ const selectedRowKeys = ref<number[]>([]);
 const list = ref<SiteAApi.SiteA[]>([]);
 const merchantOptions = ref<{ label: string; value: number }[]>([]);
 
+const pagination = reactive({
+  current: 1,
+  pageSize: 10,
+  showSizeChanger: true,
+  pageSizeOptions: ['10', '20', '50', '100'],
+  showTotal: (total: number) => `共 ${total} 条`,
+});
+
+function onTableChange(pag: { current?: number; pageSize?: number }) {
+  if (pag.pageSize && pag.pageSize !== pagination.pageSize) {
+    pagination.pageSize = pag.pageSize;
+    pagination.current = 1;
+    return;
+  }
+  if (pag.current) {
+    pagination.current = pag.current;
+  }
+}
+
 const merchantFilterOptions = computed(() => [
   { label: '全部', value: undefined as number | undefined },
   ...merchantOptions.value,
@@ -302,7 +321,7 @@ onMounted(async () => {
         :columns="columns"
         :data-source="list"
         :loading="loading"
-        :pagination="{ pageSize: 10, showSizeChanger: true }"
+        :pagination="pagination"
         :row-selection="{
           selectedRowKeys,
           onChange: onSelectionChange,
@@ -310,6 +329,7 @@ onMounted(async () => {
         :scroll="{ x: 1200 }"
         row-key="id"
         size="small"
+        @change="onTableChange"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'domain'">
