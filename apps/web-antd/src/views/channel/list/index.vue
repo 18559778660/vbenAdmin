@@ -1238,7 +1238,7 @@ onMounted(() => {
                 placeholder="请选择一项或多项"
                 show-search
               />
-              <div class="text-muted-foreground mt-1 text-xs">
+              <div class="mt-1 text-xs text-orange-500">
                 建单时还没有卡号，卡在 Stripe 才填，当前拦不住
               </div>
             </FormItem>
@@ -1325,6 +1325,9 @@ onMounted(() => {
               <div class="text-muted-foreground mt-1 text-xs">
                 分流时同国家优先使用该支付方式
               </div>
+              <div class="mt-1 text-xs text-orange-500">
+                走通道网关时通道已定，走分组时不用通道这份，当前不会按这个分流
+              </div>
             </FormItem>
             <FormItem label="禁用国家">
               <Select
@@ -1347,7 +1350,7 @@ onMounted(() => {
                 placeholder="请选择一项或多项"
                 show-search
               />
-              <div class="text-muted-foreground mt-1 text-xs">
+              <div class="mt-1 text-xs text-orange-500">
                 建单时还没有卡号，卡在 Stripe 才填，当前拦不住
               </div>
             </FormItem>

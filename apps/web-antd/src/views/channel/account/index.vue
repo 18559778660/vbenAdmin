@@ -231,6 +231,9 @@ const columns = [
   { title: '创建', key: 'created', width: 170 },
 ];
 
+const filterBtnClass =
+  '!border-rose-300 !bg-rose-400 !text-white hover:!border-rose-400 hover:!bg-rose-500';
+
 const unpaidCount = computed(
   () => accountList.value.filter((row) => row.unpaidClosed).length,
 );
@@ -762,15 +765,14 @@ onMounted(async () => {
               新增
             </Button>
             <Button @click="onBatchEdit">批量修改</Button>
-            <Button danger type="primary" @click="applyListFilter('unpaid')">
+            <Button :class="filterBtnClass" @click="applyListFilter('unpaid')">
               <template #icon>
                 <IconifyIcon icon="lucide:clock" />
               </template>
               跳转未付关闭列表({{ unpaidCount }})
             </Button>
             <Button
-              danger
-              type="primary"
+              :class="filterBtnClass"
               @click="applyListFilter('restricted')"
             >
               <template #icon>
@@ -778,7 +780,7 @@ onMounted(async () => {
               </template>
               账号受限关闭列表({{ restrictedCount }})
             </Button>
-            <Button danger type="primary" @click="applyListFilter('closed8')">
+            <Button :class="filterBtnClass" @click="applyListFilter('closed8')">
               <template #icon>
                 <IconifyIcon icon="lucide:clock" />
               </template>
@@ -791,6 +793,9 @@ onMounted(async () => {
             </template>
             刷新
           </Button>
+        </div>
+        <div class="mb-3 text-sm font-medium text-orange-500">
+          抽账号规则：只在同一通道（走分组则该分组）的启用账号里抽。账单/收货国家命中「优先国家」的先抽；再按「排序」数字越小越优先；都一样才随机。
         </div>
 
         <Table
@@ -1103,6 +1108,9 @@ onMounted(async () => {
               :min="0"
               class="w-full"
             />
+            <div class="text-muted-foreground mt-1 text-xs">
+              数字越小越靠前；抽账号时优先抽较小的，相同再随机
+            </div>
           </FormItem>
           <FormItem label="备注">
             <Input v-model:value="step2Form.remark" placeholder="请输入备注" />
@@ -1189,6 +1197,9 @@ onMounted(async () => {
               :min="0"
               class="w-full"
             />
+            <div class="text-muted-foreground mt-1 text-xs">
+              数字越小越靠前；抽账号时优先抽较小的，相同再随机
+            </div>
           </FormItem>
           <FormItem label="备注">
             <Input v-model:value="editForm.remark" placeholder="请输入备注" />
@@ -1332,7 +1343,7 @@ onMounted(async () => {
                 placeholder="请选择一项或多项"
                 show-search
               />
-              <div class="text-muted-foreground mt-1 text-xs">
+              <div class="mt-1 text-xs text-orange-500">
                 建单时还没有卡号，卡在 Stripe 才填，当前拦不住
               </div>
             </FormItem>
@@ -1389,6 +1400,9 @@ onMounted(async () => {
                 show-search
               />
               <div class="text-muted-foreground mt-1 text-xs">账号优先收单</div>
+              <div class="mt-1 text-xs text-orange-500">
+                抽账号时同国家优先用该账号；没有匹配的再在其余启用账号里随机
+              </div>
             </FormItem>
             <FormItem label="禁用国家">
               <Select
@@ -1434,7 +1448,7 @@ onMounted(async () => {
                 placeholder="请选择一项或多项"
                 show-search
               />
-              <div class="text-muted-foreground mt-1 text-xs">
+              <div class="mt-1 text-xs text-orange-500">
                 建单时还没有卡号，卡在 Stripe 才填，当前拦不住
               </div>
             </FormItem>

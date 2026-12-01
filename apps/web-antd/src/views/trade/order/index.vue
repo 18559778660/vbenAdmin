@@ -112,7 +112,7 @@ const logColumns = [
 
 const pagination = reactive({
   current: 1,
-  pageSize: 20,
+  pageSize: 10,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total: number) => `共 ${total} 条`,

@@ -797,6 +797,9 @@ onMounted(() => {
             placeholder="请选择优先国家"
             show-search
           />
+          <div class="text-muted-foreground mt-1 text-xs">
+            走分组网关分流时才用；当前还没接，选了也不会分流
+          </div>
         </FormItem>
         <FormItem label="禁用国家">
           <Select
