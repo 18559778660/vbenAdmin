@@ -261,6 +261,12 @@ const columns = [
     width: 110,
   },
   {
+    title: '结算金额',
+    dataIndex: 'settleAmount',
+    key: 'settleAmount',
+    width: 140,
+  },
+  {
     title: '手续费',
     dataIndex: 'fee',
     key: 'fee',
@@ -439,6 +445,7 @@ async function exportOrders() {
       '支付账号',
       '网站金额',
       '交易金额',
+      '结算金额',
       '手续费',
       '美元偏差',
       '货币',
@@ -465,6 +472,7 @@ async function exportOrders() {
       row.accountName || '',
       row.siteAmount || '',
       row.tradeAmount || '',
+      row.settleAmount || '',
       row.fee || '',
       row.usdDiff || '',
       (row.currency || '').toUpperCase(),
@@ -1029,6 +1037,18 @@ onMounted(() => {
           <template v-else-if="column.key === 'accountName'">
             {{ (record as OrderApi.Order).accountName || '-' }}
           </template>
+          <template v-else-if="column.key === 'settleAmount'">
+            {{ (record as OrderApi.Order).settleAmount || '-' }}
+            <span
+              v-if="
+                (record as OrderApi.Order).settleRate > 0 &&
+                (record as OrderApi.Order).settleRate < 100
+              "
+              class="text-muted-foreground ml-1 text-xs"
+            >
+              {{ (record as OrderApi.Order).settleRate }}%
+            </span>
+          </template>
           <template v-else-if="column.key === 'merchantName'">
             {{ (record as OrderApi.Order).merchantName || '-' }}
           </template>
@@ -1100,6 +1120,10 @@ onMounted(() => {
             <div>
               <div class="text-gray-400">金额</div>
               <div>{{ detail.amountText }}</div>
+            </div>
+            <div>
+              <div class="text-gray-400">结算金额</div>
+              <div>{{ detail.settleAmount }}</div>
             </div>
 
             <div>

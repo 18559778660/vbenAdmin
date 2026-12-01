@@ -123,6 +123,7 @@ export interface OrderDetailPreview {
   billZip: string;
   billAddress: string;
   amountText: string;
+  settleAmount: string;
   shipCountry: string;
   shipState: string;
   shipCity: string;
@@ -224,6 +225,7 @@ export function buildOrderDetailPreview(
     billZip: displayText(order.billZip),
     billAddress: displayText(order.billAddress),
     amountText: order.siteAmount || order.tradeAmount || '-',
+    settleAmount: order.settleAmount || '-',
     shipCountry: displayText(order.shipCountry),
     shipState: displayText(order.shipState),
     shipCity: displayText(order.shipCity),

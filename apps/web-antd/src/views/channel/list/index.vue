@@ -824,6 +824,13 @@ onMounted(() => {
             </div>
             <span v-else class="text-muted-foreground">-</span>
           </template>
+          <template v-else-if="column.key === 'settleRate'">
+            {{
+              record.settleRate > 0 && record.settleRate < 100
+                ? `${record.settleRate}%`
+                : '100%'
+            }}
+          </template>
           <template v-else-if="column.key === 'updated'">
             <div class="text-xs leading-5">
               <div>{{ record.updatedBy }}</div>
@@ -895,10 +902,14 @@ onMounted(() => {
             <FormItem label="结算比例">
               <InputNumber
                 v-model:value="form.settleRate"
+                :max="100"
                 :min="0"
                 class="w-full"
               />
-              <div class="text-muted-foreground mt-1 text-xs">百分制</div>
+              <div class="text-muted-foreground mt-1 text-xs">
+                百分制。0 表示按 100% 结算。只改订单「结算金额」，不改用户付款和
+                Stripe 扣款。
+              </div>
             </FormItem>
             <FormItem label="支付参数">
               <Input.TextArea
@@ -1014,10 +1025,14 @@ onMounted(() => {
             <FormItem label="结算比例">
               <InputNumber
                 v-model:value="infoForm.settleRate"
+                :max="100"
                 :min="0"
                 class="w-full"
               />
-              <div class="text-muted-foreground mt-1 text-xs">百分比</div>
+              <div class="text-muted-foreground mt-1 text-xs">
+                百分制。0 表示按 100% 结算。只改订单「结算金额」，不改用户付款和
+                Stripe 扣款。
+              </div>
             </FormItem>
             <FormItem label="备注">
               <Input

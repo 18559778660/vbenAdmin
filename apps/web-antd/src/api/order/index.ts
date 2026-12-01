@@ -27,6 +27,8 @@ export namespace OrderApi {
     fee: string;
     feeAmount?: number;
     usdDiff: string;
+    settleRate: number;
+    settleAmount: string;
     status: Status;
     errorMessage?: string;
     customerName?: string;
