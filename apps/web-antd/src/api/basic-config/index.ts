@@ -63,6 +63,21 @@ export namespace CurrencyApi {
     code: string;
     rate: number;
   }
+
+  export interface RateChange {
+    code: string;
+    name: string;
+    from: number;
+    to: number;
+  }
+
+  export interface RefreshResult {
+    updated: number;
+    skipped: number;
+    source: string;
+    asOf: string;
+    changes: RateChange[];
+  }
 }
 
 export namespace CountryApi {
@@ -133,6 +148,12 @@ export async function updateCurrency(
 
 export async function deleteCurrency(id: number) {
   return requestClient.delete(`/currencies/${id}`);
+}
+
+export async function refreshCurrencyRates() {
+  return requestClient.post<CurrencyApi.RefreshResult>(
+    '/currencies/refresh-rates',
+  );
 }
 
 export async function getCountryList(params?: CountryApi.ListParams) {

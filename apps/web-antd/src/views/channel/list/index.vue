@@ -1223,6 +1223,9 @@ onMounted(() => {
                 placeholder="请选择一项或多项"
                 show-search
               />
+              <div class="text-muted-foreground mt-1 text-xs">
+                建单时还没有卡号，卡在 Stripe 才填，当前拦不住
+              </div>
             </FormItem>
             <FormItem label="禁用卡头">
               <Select
@@ -1329,6 +1332,9 @@ onMounted(() => {
                 placeholder="请选择一项或多项"
                 show-search
               />
+              <div class="text-muted-foreground mt-1 text-xs">
+                建单时还没有卡号，卡在 Stripe 才填，当前拦不住
+              </div>
             </FormItem>
           </div>
         </div>
