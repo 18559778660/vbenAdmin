@@ -3,6 +3,7 @@ import type { AssignedAccountRow, AssignUserRow } from './shared';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
@@ -28,12 +29,18 @@ import {
   createAssignUser,
   getAssignUserAccounts,
   getAssignUserList,
+  resetAssignUserPassword,
   setAssignUserAccountAssignment,
 } from '#/api/channel-assign';
 
 import { remarkText, SEARCH_FIELD_OPTIONS } from './shared';
 
 defineOptions({ name: 'ChannelAssign' });
+
+const { hasAccessByRoles } = useAccess();
+const canResetAssignPassword = computed(() =>
+  hasAccessByRoles(['super', 'admin']),
+);
 
 const searchForm = reactive({
   field: 'username',
@@ -62,6 +69,11 @@ const accountApplied = reactive({
 const loading = ref(false);
 const saving = ref(false);
 const createOpen = ref(false);
+const resetOpen = ref(false);
+const resetSaving = ref(false);
+const resetUserId = ref<null | number>(null);
+const resetUsername = ref('');
+const resetPassword = ref('');
 const accountOpen = ref(false);
 const viewingUserId = ref<null | number>(null);
 const list = ref<AssignUserRow[]>([]);
@@ -80,7 +92,7 @@ const columns = [
   {
     title: '操作',
     key: 'actions',
-    width: 80,
+    width: 110,
     fixed: 'left' as const,
   },
   { title: '用户名', dataIndex: 'username', key: 'username', width: 160 },
@@ -146,10 +158,16 @@ function resetSearch() {
   handleSearch();
 }
 
+const createNicknameLocked = ref(true);
+const createPasswordLocked = ref(true);
+const resetPasswordLocked = ref(true);
+
 function resetCreateForm() {
   createForm.username = '';
   createForm.nickname = '';
   createForm.password = '';
+  createNicknameLocked.value = true;
+  createPasswordLocked.value = true;
 }
 
 function openCreate() {
@@ -195,6 +213,41 @@ async function handleCreateSave() {
     message.error(error instanceof Error ? error.message : '新增失败');
   } finally {
     saving.value = false;
+  }
+}
+
+function openResetPassword(row: AssignUserRow) {
+  resetUserId.value = row.id;
+  resetUsername.value = row.username;
+  resetPassword.value = '';
+  resetPasswordLocked.value = true;
+  resetOpen.value = true;
+}
+
+async function handleResetPasswordSave() {
+  if (!canResetAssignPassword.value) {
+    message.error('仅管理员可重置密码');
+    return;
+  }
+  if (!resetUserId.value) return;
+  const password = resetPassword.value;
+  if (!password) {
+    message.warning('请输入新密码');
+    return;
+  }
+  if (password.length < 6 || password.length > 20) {
+    message.warning('密码需为 6-20 位');
+    return;
+  }
+  resetSaving.value = true;
+  try {
+    await resetAssignUserPassword(resetUserId.value, password);
+    resetOpen.value = false;
+    message.success('密码已重置，请用新密码登录');
+  } catch (error) {
+    message.error(error instanceof Error ? error.message : '重置失败');
+  } finally {
+    resetSaving.value = false;
   }
 }
 
@@ -321,15 +374,26 @@ onMounted(() => {
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'actions'">
-            <Tooltip title="账号列表">
-              <Button
-                size="small"
-                type="link"
-                @click="onViewAccounts(record as AssignUserRow)"
-              >
-                <IconifyIcon class="size-4" icon="lucide:list" />
-              </Button>
-            </Tooltip>
+            <Space :size="0">
+              <Tooltip title="账号列表">
+                <Button
+                  size="small"
+                  type="link"
+                  @click="onViewAccounts(record as AssignUserRow)"
+                >
+                  <IconifyIcon class="size-4" icon="lucide:list" />
+                </Button>
+              </Tooltip>
+              <Tooltip v-if="canResetAssignPassword" title="重置密码">
+                <Button
+                  size="small"
+                  type="link"
+                  @click="openResetPassword(record as AssignUserRow)"
+                >
+                  <IconifyIcon class="size-4" icon="lucide:key-round" />
+                </Button>
+              </Tooltip>
+            </Space>
           </template>
           <template v-else-if="column.key === 'remark'">
             <span
@@ -356,10 +420,22 @@ onMounted(() => {
       title="新增"
       width="480px"
     >
-      <Form layout="vertical" class="pt-2">
+      <Form autocomplete="off" layout="vertical" class="pt-2">
+        <div
+          class="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0"
+        >
+          <input tabindex="-1" type="text" autocomplete="username" />
+          <input
+            tabindex="-1"
+            type="password"
+            autocomplete="current-password"
+          />
+        </div>
         <FormItem label="用户名" required>
           <Input
             v-model:value="createForm.username"
+            autocomplete="off"
+            name="assign-username"
             placeholder="请输入用户名"
           />
           <div class="text-muted-foreground mt-1 text-xs">
@@ -367,13 +443,24 @@ onMounted(() => {
           </div>
         </FormItem>
         <FormItem label="昵称">
-          <Input v-model:value="createForm.nickname" placeholder="请输入昵称" />
+          <Input
+            v-model:value="createForm.nickname"
+            :readonly="createNicknameLocked"
+            autocomplete="off"
+            name="assign-nickname"
+            placeholder="请输入昵称"
+            @focus="createNicknameLocked = false"
+          />
           <div class="text-muted-foreground mt-1 text-xs">可以是中文</div>
         </FormItem>
         <FormItem label="密码" required>
           <InputPassword
             v-model:value="createForm.password"
+            :readonly="createPasswordLocked"
+            autocomplete="new-password"
+            name="assign-create-password"
             placeholder="请输入密码"
+            @focus="createPasswordLocked = false"
           />
           <div class="text-muted-foreground mt-1 text-xs">必填，6-20位</div>
         </FormItem>
@@ -383,6 +470,58 @@ onMounted(() => {
               提交
             </Button>
             <Button @click="createOpen = false">关闭</Button>
+          </Space>
+        </FormItem>
+      </Form>
+    </Modal>
+
+    <Modal
+      v-model:open="resetOpen"
+      :footer="null"
+      destroy-on-close
+      title="重置密码"
+      width="480px"
+    >
+      <Form autocomplete="off" layout="vertical" class="pt-2">
+        <div
+          class="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0"
+        >
+          <input tabindex="-1" type="text" autocomplete="username" />
+          <input
+            tabindex="-1"
+            type="password"
+            autocomplete="current-password"
+          />
+        </div>
+        <FormItem label="用户名">
+          <Input
+            :value="resetUsername"
+            autocomplete="off"
+            disabled
+            name="assign-reset-username"
+          />
+        </FormItem>
+        <FormItem label="新密码" required>
+          <InputPassword
+            v-model:value="resetPassword"
+            :readonly="resetPasswordLocked"
+            autocomplete="new-password"
+            name="assign-reset-password"
+            placeholder="请输入新密码"
+            @focus="resetPasswordLocked = false"
+          />
+          <div class="text-muted-foreground mt-1 text-xs">必填，6-20位</div>
+        </FormItem>
+        <FormItem>
+          <Space>
+            <Button
+              :loading="resetSaving"
+              type="primary"
+              @click="handleResetPasswordSave"
+            >
+              提交
+            </Button>
+            <Button @click="resetOpen = false">关闭</Button>
           </Space>
         </FormItem>
       </Form>

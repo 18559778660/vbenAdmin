@@ -691,197 +691,208 @@ onMounted(() => {
       :footer="null"
       destroy-on-close
       :title="formTitle"
-      width="520px"
+      width="880px"
     >
       <Form layout="vertical" class="pt-2">
-        <FormItem label="分组名" required>
-          <Input
-            v-model:value="groupForm.name"
-            :disabled="isEditing"
-            placeholder="请输入分组名"
-          />
-        </FormItem>
-        <FormItem label="分组CODE" required>
-          <Input
-            v-model:value="groupForm.code"
-            :disabled="isEditing"
-            placeholder="请输入分组CODE"
-          />
-        </FormItem>
-        <FormItem label="老客户判断时间">
-          <InputNumber
-            v-model:value="groupForm.oldCustomerDays"
-            :min="0"
-            class="w-full"
-          />
-        </FormItem>
-        <FormItem label="支付频率时间(day)">
-          <InputNumber
-            v-model:value="groupForm.payFrequencyDays"
-            :min="0"
-            class="w-full"
-          />
-        </FormItem>
-        <FormItem label="失败限制次数">
-          <InputNumber
-            v-model:value="groupForm.failLimitCount"
-            :min="0"
-            class="w-full"
-          />
-        </FormItem>
-        <FormItem label="成功限制次数">
-          <InputNumber
-            v-model:value="groupForm.successLimitCount"
-            :min="0"
-            class="w-full"
-          />
-        </FormItem>
-        <FormItem label="金额限制模式">
-          <Select
-            v-model:value="groupForm.amountLimitMode"
-            :options="amountLimitModeOptions"
-            placeholder="请选择"
-          />
-          <div class="text-muted-foreground mt-1 text-xs">
-            重置：超过120只收120,拦截：超过120不收
-          </div>
-        </FormItem>
-        <FormItem label="计算货币">
-          <Select
-            v-model:value="groupForm.interceptCurrency"
-            :options="currencyOptions"
-            option-filter-prop="label"
-            placeholder="请选择计算货币"
-            show-search
-          />
-          <div class="text-muted-foreground mt-1 text-xs">限制金额时使用</div>
-        </FormItem>
-        <FormItem label="限制最大金额">
-          <InputNumber
-            v-model:value="groupForm.interceptMax"
-            :min="0"
-            :precision="2"
-            class="w-full"
-          />
-        </FormItem>
-        <FormItem label="限制最小金额">
-          <InputNumber
-            v-model:value="groupForm.interceptMin"
-            :min="0"
-            :precision="2"
-            class="w-full"
-          />
-        </FormItem>
-        <FormItem label="日限单数">
-          <InputNumber
-            v-model:value="groupForm.dailyOrderLimit"
-            :min="0"
-            class="w-full"
-          />
-        </FormItem>
-        <FormItem label="日限金额(USD)">
-          <InputNumber
-            v-model:value="groupForm.dailyAmountLimit"
-            :min="0"
-            :precision="2"
-            class="w-full"
-          />
-        </FormItem>
-        <FormItem label="优先国家">
-          <Select
-            v-model:value="groupForm.preferCountries"
-            :options="countryOptions"
-            allow-clear
-            mode="multiple"
-            option-filter-prop="label"
-            placeholder="请选择优先国家"
-            show-search
-          />
-          <div class="text-muted-foreground mt-1 text-xs">
-            走分组网关分流时才用；当前还没接，选了也不会分流
-          </div>
-        </FormItem>
-        <FormItem label="禁用国家">
-          <Select
-            v-model:value="groupForm.disableCountries"
-            :options="countryOptions"
-            allow-clear
-            mode="multiple"
-            option-filter-prop="label"
-            placeholder="请选择禁用国家"
-            show-search
-          />
-        </FormItem>
-        <FormItem label="禁用卡头">
-          <Select
-            v-model:value="groupForm.disableCardBrands"
-            :options="toOptions(CARD_BRAND_LABELS)"
-            allow-clear
-            disabled
-            mode="multiple"
-            placeholder="暂未开放"
-          />
-        </FormItem>
-        <FormItem label="禁用卡类型">
-          <Select
-            v-model:value="groupForm.disableCardTypes"
-            :options="cardTypeOptions"
-            allow-clear
-            mode="multiple"
-            option-filter-prop="label"
-            placeholder="请选择一项或多项"
-            show-search
-          />
-          <div class="text-muted-foreground mt-1 text-xs">
-            建单时还没有卡号，卡在 Stripe 才填，当前拦不住
-          </div>
-        </FormItem>
-        <FormItem label="仅支持国家">
-          <Select
-            v-model:value="groupForm.allowCountries"
-            :options="countryOptions"
-            allow-clear
-            mode="multiple"
-            option-filter-prop="label"
-            placeholder="请选择仅支持国家"
-            show-search
-          />
-        </FormItem>
-        <FormItem label="仅支持卡类型">
-          <Select
-            v-model:value="groupForm.allowCardTypes"
-            :options="cardTypeOptions"
-            allow-clear
-            mode="multiple"
-            option-filter-prop="label"
-            placeholder="请选择一项或多项"
-            show-search
-          />
-          <div class="text-muted-foreground mt-1 text-xs">
-            建单时还没有卡号，卡在 Stripe 才填，当前拦不住
-          </div>
-        </FormItem>
-        <FormItem label="收款规则">
-          <Select
-            v-model:value="groupForm.collectRule"
-            :options="collectRuleOptions"
-            placeholder="请选择收款规则"
-          />
-        </FormItem>
-        <FormItem label="发货模式">
-          <RadioGroup v-model:value="groupForm.autoShip">
-            <Radio :value="true">自动发货</Radio>
-            <Radio :value="false">手动发货</Radio>
-          </RadioGroup>
-        </FormItem>
-        <FormItem>
-          <Space>
-            <Button :loading="saving" type="primary" @click="handleFormSave">
-              提交
-            </Button>
-            <Button @click="formOpen = false">关闭</Button>
-          </Space>
-        </FormItem>
+        <div class="grid grid-cols-1 gap-x-10 md:grid-cols-2">
+          <FormItem label="分组名" required>
+            <Input
+              v-model:value="groupForm.name"
+              :disabled="isEditing"
+              placeholder="请输入分组名"
+            />
+          </FormItem>
+          <FormItem label="分组CODE" required>
+            <Input
+              v-model:value="groupForm.code"
+              :disabled="isEditing"
+              placeholder="请输入分组CODE"
+            />
+          </FormItem>
+          <FormItem label="老客户判断时间">
+            <InputNumber
+              v-model:value="groupForm.oldCustomerDays"
+              :min="0"
+              class="w-full"
+            />
+          </FormItem>
+          <FormItem label="支付频率时间(day)">
+            <InputNumber
+              v-model:value="groupForm.payFrequencyDays"
+              :min="0"
+              class="w-full"
+            />
+          </FormItem>
+          <FormItem label="失败限制次数">
+            <InputNumber
+              v-model:value="groupForm.failLimitCount"
+              :min="0"
+              class="w-full"
+            />
+          </FormItem>
+          <FormItem label="成功限制次数">
+            <InputNumber
+              v-model:value="groupForm.successLimitCount"
+              :min="0"
+              class="w-full"
+            />
+          </FormItem>
+          <FormItem label="金额限制模式">
+            <Select
+              v-model:value="groupForm.amountLimitMode"
+              :options="amountLimitModeOptions"
+              placeholder="请选择"
+            />
+            <div class="text-muted-foreground mt-1 text-xs">
+              重置：超过120只收120,拦截：超过120不收
+            </div>
+          </FormItem>
+          <FormItem label="计算货币">
+            <Select
+              v-model:value="groupForm.interceptCurrency"
+              :options="currencyOptions"
+              option-filter-prop="label"
+              placeholder="请选择计算货币"
+              show-search
+            />
+            <div class="text-muted-foreground mt-1 text-xs">限制金额时使用</div>
+          </FormItem>
+          <FormItem label="限制最大金额">
+            <InputNumber
+              v-model:value="groupForm.interceptMax"
+              :min="0"
+              :precision="2"
+              class="w-full"
+            />
+          </FormItem>
+          <FormItem label="限制最小金额">
+            <InputNumber
+              v-model:value="groupForm.interceptMin"
+              :min="0"
+              :precision="2"
+              class="w-full"
+            />
+          </FormItem>
+          <FormItem label="日限单数">
+            <InputNumber
+              v-model:value="groupForm.dailyOrderLimit"
+              :min="0"
+              class="w-full"
+            />
+          </FormItem>
+          <FormItem label="日限金额(USD)">
+            <InputNumber
+              v-model:value="groupForm.dailyAmountLimit"
+              :min="0"
+              :precision="2"
+              class="w-full"
+            />
+          </FormItem>
+          <FormItem label="优先国家">
+            <Select
+              v-model:value="groupForm.preferCountries"
+              :options="countryOptions"
+              allow-clear
+              mode="multiple"
+              option-filter-prop="label"
+              placeholder="请选择优先国家"
+              show-search
+            />
+            <div class="text-muted-foreground mt-1 text-xs">
+              走分组网关分流时才用
+            </div>
+            <div class="mt-1 text-xs text-orange-500">
+              走分组网关时，组内账号自己配了优先国家的先抽；都没有再按排序抽。分组这份命中不拦截。
+            </div>
+          </FormItem>
+          <FormItem label="禁用国家">
+            <Select
+              v-model:value="groupForm.disableCountries"
+              :options="countryOptions"
+              allow-clear
+              mode="multiple"
+              option-filter-prop="label"
+              placeholder="请选择禁用国家"
+              show-search
+            />
+            <div class="mt-1 text-xs text-orange-500">
+              走分组网关时，账单/收货国家在列表里会拦下
+            </div>
+          </FormItem>
+          <FormItem label="禁用卡头">
+            <Select
+              v-model:value="groupForm.disableCardBrands"
+              :options="toOptions(CARD_BRAND_LABELS)"
+              allow-clear
+              disabled
+              mode="multiple"
+              placeholder="暂未开放"
+            />
+          </FormItem>
+          <FormItem label="禁用卡类型">
+            <Select
+              v-model:value="groupForm.disableCardTypes"
+              :options="cardTypeOptions"
+              allow-clear
+              mode="multiple"
+              option-filter-prop="label"
+              placeholder="请选择一项或多项"
+              show-search
+            />
+            <div class="mt-1 text-xs text-orange-500">
+              建单时还没有卡号，卡在 Stripe 才填，当前拦不住
+            </div>
+          </FormItem>
+          <FormItem label="仅支持国家">
+            <Select
+              v-model:value="groupForm.allowCountries"
+              :options="countryOptions"
+              allow-clear
+              mode="multiple"
+              option-filter-prop="label"
+              placeholder="请选择仅支持国家"
+              show-search
+            />
+            <div class="mt-1 text-xs text-orange-500">
+              走分组网关时，账单/收货国家不在列表里会拦下
+            </div>
+          </FormItem>
+          <FormItem label="仅支持卡类型">
+            <Select
+              v-model:value="groupForm.allowCardTypes"
+              :options="cardTypeOptions"
+              allow-clear
+              mode="multiple"
+              option-filter-prop="label"
+              placeholder="请选择一项或多项"
+              show-search
+            />
+            <div class="mt-1 text-xs text-orange-500">
+              建单时还没有卡号，卡在 Stripe 才填，当前拦不住
+            </div>
+          </FormItem>
+          <FormItem label="收款规则">
+            <Select
+              v-model:value="groupForm.collectRule"
+              :options="collectRuleOptions"
+              placeholder="请选择收款规则"
+            />
+          </FormItem>
+          <FormItem label="发货模式">
+            <RadioGroup v-model:value="groupForm.autoShip">
+              <Radio :value="true">自动发货</Radio>
+              <Radio :value="false">手动发货</Radio>
+            </RadioGroup>
+          </FormItem>
+          <FormItem class="md:col-span-2">
+            <Space>
+              <Button :loading="saving" type="primary" @click="handleFormSave">
+                提交
+              </Button>
+              <Button @click="formOpen = false">关闭</Button>
+            </Space>
+          </FormItem>
+        </div>
       </Form>
     </Modal>
 

@@ -45,6 +45,13 @@ export async function createAssignUser(data: ChannelAssignApi.CreatePayload) {
   return requestClient.post<ChannelAssignApi.AssignUser>('/assign-users', data);
 }
 
+export async function resetAssignUserPassword(
+  userId: number,
+  password: string,
+) {
+  return requestClient.put(`/assign-users/${userId}/password`, { password });
+}
+
 export async function getAssignUserAccounts(
   userId: number,
   params?: ChannelAssignApi.AccountListParams,
