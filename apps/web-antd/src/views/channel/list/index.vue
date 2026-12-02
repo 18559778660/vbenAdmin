@@ -1055,6 +1055,9 @@ onMounted(() => {
                 :rows="4"
                 placeholder="请输入禁用品牌词"
               />
+              <div class="text-muted-foreground mt-1 text-xs">
+                商品名或订单标题含以下词时拦截支付。多个词用 || 隔开
+              </div>
             </FormItem>
           </div>
           <div>
@@ -1128,7 +1131,8 @@ onMounted(() => {
                 placeholder="请输入返回关键词"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                当返回以下信息时，自动关闭账号并发送邮件。多个关键词用 || 隔开
+                当失败返回含以下信息时，自动关闭这笔单用的通道账号。多个关键词用
+                || 隔开。邮件暂未接入
               </div>
             </FormItem>
           </div>
