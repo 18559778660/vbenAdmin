@@ -1,61 +1,97 @@
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
-import { amountTrend, hours24 } from './mock-data';
+const props = withDefaults(
+  defineProps<{
+    amounts?: number[];
+    labels?: string[];
+    orderCounts?: number[];
+  }>(),
+  {
+    amounts: () => [],
+    labels: () => [],
+    orderCounts: () => [],
+  },
+);
 
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
-onMounted(() => {
+function renderChart() {
   renderEcharts({
+    color: ['#5B8FF9', '#5AD8A6'],
     grid: {
-      bottom: 0,
+      bottom: 28,
       containLabel: true,
-      left: '1%',
-      right: '2%',
-      top: '8%',
+      left: 48,
+      right: 28,
+      top: 48,
+    },
+    legend: {
+      data: ['订单量', '金额'],
+      itemGap: 36,
+      left: 0,
+      orient: 'horizontal',
+      top: 0,
     },
     series: [
       {
-        areaStyle: {
-          color: {
-            colorStops: [
-              { color: 'rgba(22, 119, 255, 0.28)', offset: 0 },
-              { color: 'rgba(22, 119, 255, 0.02)', offset: 1 },
-            ],
-            type: 'linear',
-            x: 0,
-            x2: 0,
-            y: 0,
-            y2: 1,
-          },
-        },
-        data: amountTrend,
-        itemStyle: { color: '#1677ff' },
-        name: '交易金额',
+        areaStyle: { color: 'rgba(91, 143, 249, 0.28)' },
+        data: props.orderCounts,
+        name: '订单量',
         smooth: true,
         type: 'line',
+        yAxisIndex: 0,
+      },
+      {
+        areaStyle: { color: 'rgba(90, 216, 166, 0.35)' },
+        data: props.amounts,
+        name: '金额',
+        smooth: true,
+        type: 'line',
+        yAxisIndex: 1,
       },
     ],
     tooltip: {
       trigger: 'axis',
-      valueFormatter: (value) => `¥${Number(value).toLocaleString()}`,
     },
     xAxis: {
+      axisLabel: {
+        hideOverlap: true,
+        margin: 14,
+      },
       boundaryGap: false,
-      data: hours24,
+      data: props.labels,
       type: 'category',
     },
-    yAxis: {
-      splitNumber: 4,
-      type: 'value',
-    },
+    yAxis: [
+      {
+        splitNumber: 4,
+        type: 'value',
+      },
+      {
+        splitNumber: 4,
+        type: 'value',
+      },
+    ],
   });
+}
+
+onMounted(() => {
+  renderChart();
 });
+
+watch(
+  () => [props.labels, props.orderCounts, props.amounts],
+  () => {
+    renderChart();
+  },
+  { deep: true },
+);
 </script>
 
 <template>

@@ -1,164 +1,164 @@
 <script lang="ts" setup>
-import type { ColumnsType } from 'ant-design-vue/es/table';
+import { onMounted, reactive } from 'vue';
 
-import type { ExceptionOrderItem, MetricItem } from './mock-data';
+import { IconifyIcon } from '@vben/icons';
 
-import { useRouter } from 'vue-router';
-
-import { AnalysisChartCard } from '@vben/common-ui';
-
-import { Button, Card, Col, Row, Space, Table, Tag } from 'ant-design-vue';
+import { getHomeOverview } from '#/api';
 
 import ChartAmountTrend from './chart-amount-trend.vue';
-import ChartPie from './chart-pie.vue';
-import ChartRankBar from './chart-rank-bar.vue';
-import ChartSuccessRate from './chart-success-rate.vue';
-import {
-  channelFailRank,
-  channelSuccessRank,
-  countryDistribution,
-  currencyDistribution,
-  exceptionOrders,
-  merchantAmountRank,
-  overviewMetrics,
-  quickActions,
-} from './mock-data';
+import { formatAmount, formatCount } from './mock-data';
 
 defineOptions({ name: 'PaymentAnalytics' });
 
-const router = useRouter();
+const overview = reactive({
+  successOrderCount: 0,
+  successAmount: 0,
+  todayOrderCount: 0,
+  todayAmount: 0,
+  yesterdayOrderCount: 0,
+  yesterdayAmount: 0,
+  monthOrderCount: 0,
+  monthAmount: 0,
+  lastMonthOrderCount: 0,
+  lastMonthAmount: 0,
+  dailyLabels: [] as string[],
+  dailyOrderCounts: [] as number[],
+  dailyAmounts: [] as number[],
+});
 
-const toneClassMap: Record<NonNullable<MetricItem['tone']>, string> = {
-  danger: 'text-red-500',
-  default: 'text-foreground',
-  success: 'text-green-600',
-  warning: 'text-amber-500',
-};
-
-const exceptionColumns: ColumnsType<ExceptionOrderItem> = [
-  { dataIndex: 'id', key: 'id', title: '订单号', width: 140 },
-  { dataIndex: 'merchant', key: 'merchant', title: '商户', width: 110 },
-  { dataIndex: 'channel', key: 'channel', title: '通道', width: 120 },
-  { dataIndex: 'amount', key: 'amount', title: '金额', width: 100 },
-  { dataIndex: 'reason', key: 'reason', title: '异常原因' },
-  { dataIndex: 'time', key: 'time', title: '时间', width: 90 },
-];
-
-function go(path: string) {
-  router.push(path);
-}
+onMounted(async () => {
+  try {
+    const data = await getHomeOverview();
+    Object.assign(overview, data);
+  } catch {
+    // 错误提示由请求拦截器处理
+  }
+});
 </script>
 
 <template>
   <div class="p-5">
-    <!-- 核心指标 -->
-    <Row :gutter="[16, 16]">
-      <Col
-        v-for="item in overviewMetrics"
-        :key="item.key"
-        :xs="24"
-        :sm="12"
-        :md="8"
-        :lg="4"
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div
+        class="flex items-center gap-4 rounded-md bg-[#2ec7c9] px-6 py-5 text-white"
       >
-        <Card size="small" class="h-full">
-          <div class="text-muted-foreground text-sm">{{ item.title }}</div>
-          <div
-            class="mt-2 text-2xl font-semibold tracking-tight"
-            :class="toneClassMap[item.tone ?? 'default']"
-          >
-            {{ item.value }}
+        <div
+          class="flex size-14 items-center justify-center rounded-md bg-white/20"
+        >
+          <IconifyIcon class="size-8" icon="lucide:shopping-bag" />
+        </div>
+        <div>
+          <div class="text-3xl font-semibold leading-none">
+            {{ formatCount(overview.successOrderCount) }}
           </div>
-          <div class="text-muted-foreground mt-2 text-xs">{{ item.hint }}</div>
-        </Card>
-      </Col>
-    </Row>
+          <div class="mt-2 text-sm text-white/90">成功订单数</div>
+        </div>
+      </div>
+      <div
+        class="flex items-center gap-4 rounded-md bg-[#52c41a] px-6 py-5 text-white"
+      >
+        <div
+          class="flex size-14 items-center justify-center rounded-md bg-white/20"
+        >
+          <IconifyIcon class="size-8" icon="lucide:dollar-sign" />
+        </div>
+        <div>
+          <div class="text-3xl font-semibold leading-none">
+            {{ formatAmount(overview.successAmount) }}
+          </div>
+          <div class="mt-2 text-sm text-white/90">成功金额</div>
+        </div>
+      </div>
+    </div>
 
-    <!-- 趋势图 -->
-    <Row :gutter="[16, 16]" class="mt-4">
-      <Col :xs="24" :lg="12">
-        <AnalysisChartCard title="近 24 小时交易金额趋势">
-          <ChartAmountTrend />
-        </AnalysisChartCard>
-      </Col>
-      <Col :xs="24" :lg="12">
-        <AnalysisChartCard title="近 24 小时支付成功率趋势">
-          <ChartSuccessRate />
-        </AnalysisChartCard>
-      </Col>
-    </Row>
+    <div class="mt-4 rounded-md border border-border bg-card p-4">
+      <div class="mb-3 text-base font-medium">每日订单和金额</div>
+      <div class="flex flex-col gap-4 lg:flex-row">
+        <div class="h-[360px] min-w-0 flex-1 overflow-visible">
+          <ChartAmountTrend
+            :amounts="overview.dailyAmounts"
+            :labels="overview.dailyLabels"
+            :order-counts="overview.dailyOrderCounts"
+          />
+        </div>
+        <div
+          class="grid shrink-0 grid-cols-2 gap-x-8 gap-y-6 lg:w-56 lg:grid-cols-1"
+        >
+          <div>
+            <div class="flex items-center gap-1 text-green-600">
+              <IconifyIcon class="size-4" icon="lucide:arrow-up-right" />
+              <span class="text-xl font-semibold">
+                {{ formatCount(overview.todayOrderCount) }}
+              </span>
+            </div>
+            <div class="text-muted-foreground mt-1 text-sm">今日成功订单数</div>
+          </div>
+          <div>
+            <div class="flex items-center gap-1 text-green-600">
+              <IconifyIcon class="size-4" icon="lucide:arrow-up-right" />
+              <span class="text-xl font-semibold">
+                {{ formatAmount(overview.todayAmount) }}
+              </span>
+            </div>
+            <div class="text-muted-foreground mt-1 text-sm">今日成功金额</div>
+          </div>
+          <div>
+            <div class="flex items-center gap-1 text-green-600">
+              <IconifyIcon class="size-4" icon="lucide:arrow-up-right" />
+              <span class="text-xl font-semibold">
+                {{ formatCount(overview.yesterdayOrderCount) }}
+              </span>
+            </div>
+            <div class="text-muted-foreground mt-1 text-sm">昨日成功订单数</div>
+          </div>
+          <div>
+            <div class="flex items-center gap-1 text-green-600">
+              <IconifyIcon class="size-4" icon="lucide:arrow-up-right" />
+              <span class="text-xl font-semibold">
+                {{ formatAmount(overview.yesterdayAmount) }}
+              </span>
+            </div>
+            <div class="text-muted-foreground mt-1 text-sm">昨日成功金额</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-    <!-- 运营监控 -->
-    <Row :gutter="[16, 16]" class="mt-4">
-      <Col :xs="24" :lg="8">
-        <AnalysisChartCard title="通道成功率排行">
-          <ChartRankBar :data="channelSuccessRank" unit="%" />
-        </AnalysisChartCard>
-      </Col>
-      <Col :xs="24" :lg="8">
-        <AnalysisChartCard title="通道失败率排行">
-          <ChartRankBar :data="channelFailRank" unit="%" />
-        </AnalysisChartCard>
-      </Col>
-      <Col :xs="24" :lg="8">
-        <Card size="small" title="待处理扣单">
-          <template #extra>
-            <Button type="link" size="small" @click="go('/trade/hold')">
-              全部
-            </Button>
-          </template>
-          <Table
-            :columns="exceptionColumns"
-            :data-source="exceptionOrders"
-            :pagination="false"
-            :scroll="{ x: 560 }"
-            row-key="id"
-            size="small"
-          >
-            <template #bodyCell="{ column, text }">
-              <Tag v-if="column.key === 'reason'" color="error">
-                {{ text }}
-              </Tag>
-              <template v-else>
-                {{ text }}
-              </template>
-            </template>
-          </Table>
-        </Card>
-      </Col>
-    </Row>
-
-    <!-- 业务分布 -->
-    <Row :gutter="[16, 16]" class="mt-4">
-      <Col :xs="24" :md="12" :xl="6">
-        <AnalysisChartCard title="国家/地区交易分布">
-          <ChartPie :data="countryDistribution" series-name="交易额" />
-        </AnalysisChartCard>
-      </Col>
-      <Col :xs="24" :md="12" :xl="6">
-        <AnalysisChartCard title="币种交易分布">
-          <ChartPie :data="currencyDistribution" series-name="交易额" />
-        </AnalysisChartCard>
-      </Col>
-      <Col :xs="24" :md="12" :xl="6">
-        <AnalysisChartCard title="商户交易额排行">
-          <ChartRankBar :data="merchantAmountRank" unit="" />
-        </AnalysisChartCard>
-      </Col>
-      <Col :xs="24" :md="12" :xl="6">
-        <Card size="small" title="快捷操作入口" class="h-full">
-          <Space direction="vertical" class="w-full" :size="12">
-            <Button
-              v-for="action in quickActions"
-              :key="action.path"
-              block
-              @click="go(action.path)"
-            >
-              {{ action.title }}
-            </Button>
-          </Space>
-        </Card>
-      </Col>
-    </Row>
+    <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="rounded-md bg-[#52c41a] px-8 py-6 text-white">
+        <div class="text-lg">本月订单数</div>
+        <div class="mt-6 flex items-end justify-between gap-6">
+          <div>
+            <div class="text-3xl font-semibold">
+              {{ formatCount(overview.monthOrderCount) }}
+            </div>
+            <div class="mt-2 text-sm text-white/90">订单数</div>
+          </div>
+          <div class="text-right">
+            <div class="text-3xl font-semibold">
+              {{ formatAmount(overview.monthAmount) }}
+            </div>
+            <div class="mt-2 text-sm text-white/90">订单金额</div>
+          </div>
+        </div>
+      </div>
+      <div class="rounded-md bg-[#1677ff] px-8 py-6 text-white">
+        <div class="text-lg">上月订单数</div>
+        <div class="mt-6 flex items-end justify-between gap-6">
+          <div>
+            <div class="text-3xl font-semibold">
+              {{ formatCount(overview.lastMonthOrderCount) }}
+            </div>
+            <div class="mt-2 text-sm text-white/90">订单数</div>
+          </div>
+          <div class="text-right">
+            <div class="text-3xl font-semibold">
+              {{ formatAmount(overview.lastMonthAmount) }}
+            </div>
+            <div class="mt-2 text-sm text-white/90">订单金额</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
