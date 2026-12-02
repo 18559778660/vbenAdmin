@@ -952,6 +952,9 @@ onMounted(() => {
                 allow-clear
                 placeholder="请选择"
               />
+              <div class="text-muted-foreground mt-1 text-xs">
+                验证会传给 B 站开启返回页校验；不验证则关闭。
+              </div>
             </FormItem>
             <FormItem label="老客户判断时间">
               <InputNumber
@@ -968,7 +971,7 @@ onMounted(() => {
                 placeholder="请输入返回验证IP白名单"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                （返回页验证开启后使用）
+                逗号或换行分隔，建单时传给 B 站。拦截由壳包返回页执行。
               </div>
             </FormItem>
           </div>
@@ -1048,6 +1051,9 @@ onMounted(() => {
                 allow-clear
                 placeholder="请输入返回验证IP白名单"
               />
+              <div class="text-muted-foreground mt-1 text-xs">
+                逗号或换行分隔，建单时传给 B 站。拦截由壳包返回页执行。
+              </div>
             </FormItem>
             <FormItem label="禁用品牌词">
               <Input.TextArea
@@ -1107,7 +1113,7 @@ onMounted(() => {
                 placeholder="请选择"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                验证返回页面的 IP 和浏览器信息
+                验证会传给 B 站开启返回页校验；不验证则关闭。
               </div>
             </FormItem>
             <FormItem label="老客户判断时间">
