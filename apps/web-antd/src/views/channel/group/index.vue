@@ -715,6 +715,7 @@ onMounted(() => {
               :min="0"
               class="w-full"
             />
+            <div class="text-muted-foreground mt-1 text-xs">单位 day</div>
           </FormItem>
           <FormItem label="支付频率时间(day)">
             <InputNumber
@@ -722,6 +723,10 @@ onMounted(() => {
               :min="0"
               class="w-full"
             />
+            <div class="text-muted-foreground mt-1 text-xs">
+              回看多少天。须和成功限制次数或失败限制次数一起填，都填 0
+              表示不限制。按整个分组计数，不是按某个顾客。
+            </div>
           </FormItem>
           <FormItem label="失败限制次数">
             <InputNumber
@@ -729,6 +734,11 @@ onMounted(() => {
               :min="0"
               class="w-full"
             />
+            <div class="text-muted-foreground mt-1 text-xs">
+              这几天内分组最近连续失败达到 N
+              笔，下一笔建单直接返回失败、不跳支付。中间有一笔成功会重新起算。0
+              不限制。
+            </div>
           </FormItem>
           <FormItem label="成功限制次数">
             <InputNumber
@@ -736,6 +746,10 @@ onMounted(() => {
               :min="0"
               class="w-full"
             />
+            <div class="text-muted-foreground mt-1 text-xs">
+              这几天内分组成功总笔数达到 N
+              笔，下一笔建单直接返回失败、不跳支付。0 不限制。
+            </div>
           </FormItem>
           <FormItem label="金额限制模式">
             <Select

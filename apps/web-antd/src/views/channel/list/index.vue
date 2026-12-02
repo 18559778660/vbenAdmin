@@ -1181,7 +1181,8 @@ onMounted(() => {
                 class="w-full"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                与成功次数/失败次数配合构成成功设置；三者都未配置则为不限制
+                回看多少天。须和成功次数或失败次数一起填，都填 0
+                表示不限制。按整条通道计数，不是按某个顾客。
               </div>
             </FormItem>
             <FormItem label="失败次数">
@@ -1191,7 +1192,9 @@ onMounted(() => {
                 class="w-full"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                支付频率内连续失败达到 N 次后报失败；需同时填写支付频率
+                这几天内通道最近连续失败达到 N
+                笔，下一笔建单直接返回失败、不跳支付。中间有一笔成功会重新起算。0
+                不限制。
               </div>
             </FormItem>
             <FormItem label="金额限制模式">
@@ -1286,7 +1289,8 @@ onMounted(() => {
                 class="w-full"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                支付频率内允许成功的笔数；需同时填写支付频率
+                这几天内通道成功总笔数达到 N
+                笔，下一笔建单直接返回失败、不跳支付。0 不限制。
               </div>
             </FormItem>
             <FormItem label="失败自动关闭">
@@ -1296,7 +1300,8 @@ onMounted(() => {
                 class="w-full"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                不同用户连续失败次数达到 N 次后自动关闭通道
+                通道上不同用户连续失败达到 N
+                后自动关掉这条通道。和上面「失败次数」不是一回事；分组没有这项。
               </div>
             </FormItem>
             <FormItem label="计算货币">
