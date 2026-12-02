@@ -156,6 +156,7 @@ export function validateSuccessSetting(
   payFrequency: number,
   successCount: number,
   failCount: number,
+  oldCustomerDays?: number,
 ) {
   const hasFrequency = payFrequency > 0;
   const hasCount = successCount > 0 || failCount > 0;
@@ -164,6 +165,13 @@ export function validateSuccessSetting(
   }
   if (hasCount && !hasFrequency) {
     return '成功设置需同时配置支付频率';
+  }
+  if (
+    (hasFrequency || hasCount) &&
+    oldCustomerDays !== undefined &&
+    oldCustomerDays <= 0
+  ) {
+    return '成功/失败次数仅对老客户生效，请填写老客户判断时间';
   }
   return null;
 }
@@ -206,7 +214,7 @@ function baseRow(
     orderNoMode: 'site',
     productInfo: 'kezhan',
     returnVerify: 'verify',
-    oldCustomerDays: 30,
+    oldCustomerDays: 1,
     payParams: '',
     returnIpWhitelist: '',
     payFrequency: 0,

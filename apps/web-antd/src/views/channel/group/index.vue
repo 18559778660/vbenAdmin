@@ -65,7 +65,7 @@ const applied = reactive({
 const groupForm = reactive({
   name: '',
   code: '',
-  oldCustomerDays: 30,
+  oldCustomerDays: 1,
   payFrequencyDays: 1,
   failLimitCount: 1,
   successLimitCount: 3,
@@ -252,7 +252,7 @@ async function copyGatewayUrl(url: string) {
 function resetGroupForm() {
   groupForm.name = '';
   groupForm.code = '';
-  groupForm.oldCustomerDays = 30;
+  groupForm.oldCustomerDays = 1;
   groupForm.payFrequencyDays = 1;
   groupForm.failLimitCount = 1;
   groupForm.successLimitCount = 3;
@@ -374,6 +374,7 @@ async function handleFormSave() {
     groupForm.payFrequencyDays,
     groupForm.successLimitCount,
     groupForm.failLimitCount,
+    groupForm.oldCustomerDays,
   );
   if (successSettingError) {
     message.warning(successSettingError);
@@ -715,7 +716,11 @@ onMounted(() => {
               :min="0"
               class="w-full"
             />
-            <div class="text-muted-foreground mt-1 text-xs">单位 day</div>
+            <div class="text-muted-foreground mt-1 text-xs">
+              这 N
+              天内该邮箱在本分组有过成功单，才走下面的支付频率和成功/失败次数。0
+              表示不启用这套。
+            </div>
           </FormItem>
           <FormItem label="支付频率时间(day)">
             <InputNumber
@@ -724,8 +729,8 @@ onMounted(() => {
               class="w-full"
             />
             <div class="text-muted-foreground mt-1 text-xs">
-              回看多少天。须和成功限制次数或失败限制次数一起填，都填 0
-              表示不限制。按整个分组计数，不是按某个顾客。
+              仅老客户生效。回看该邮箱多少天；须和成功/失败次数、老客户判断时间一起填。都填
+              0 表示不限制。
             </div>
           </FormItem>
           <FormItem label="失败限制次数">
@@ -735,9 +740,9 @@ onMounted(() => {
               class="w-full"
             />
             <div class="text-muted-foreground mt-1 text-xs">
-              这几天内分组最近连续失败达到 N
+              仅老客户：该邮箱这几天内最近连续失败达到 N
               笔，下一笔建单直接返回失败、不跳支付。中间有一笔成功会重新起算。0
-              不限制。
+              不限制。新客不拦。
             </div>
           </FormItem>
           <FormItem label="成功限制次数">
@@ -747,8 +752,8 @@ onMounted(() => {
               class="w-full"
             />
             <div class="text-muted-foreground mt-1 text-xs">
-              这几天内分组成功总笔数达到 N
-              笔，下一笔建单直接返回失败、不跳支付。0 不限制。
+              仅老客户：该邮箱这几天内成功总笔数达到 N
+              笔，下一笔建单直接返回失败、不跳支付。0 不限制。新客不拦。
             </div>
           </FormItem>
           <FormItem label="金额限制模式">

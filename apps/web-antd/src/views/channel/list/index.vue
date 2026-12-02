@@ -98,7 +98,7 @@ const form = reactive({
   channelCode: '',
   payCode: '',
   returnVerify: 'verify',
-  oldCustomerDays: 30,
+  oldCustomerDays: 1,
   returnIpWhitelist: '',
 });
 
@@ -117,7 +117,7 @@ const infoForm = reactive({
   sort: 1,
   productInfo: 'kezhan',
   returnVerify: 'verify',
-  oldCustomerDays: 30,
+  oldCustomerDays: 1,
   autoShip: true,
   returnKeywords: '',
 });
@@ -137,6 +137,7 @@ const editForm = reactive({
   mutualHoldAmount: 0,
   successCount: 0,
   failAutoClose: 0,
+  oldCustomerDays: 1,
   calcCurrency: 'USD',
   interceptMin: 0,
   preferCountries: [] as string[],
@@ -305,7 +306,7 @@ function resetForm() {
   form.channelCode = '';
   form.payCode = '';
   form.returnVerify = 'verify';
-  form.oldCustomerDays = 30;
+  form.oldCustomerDays = 1;
   form.returnIpWhitelist = '';
 }
 
@@ -376,6 +377,7 @@ function onLimit(row: ChannelRow) {
   editForm.mutualHoldAmount = row.mutualHoldAmount;
   editForm.successCount = row.successCount;
   editForm.failAutoClose = row.failAutoClose;
+  editForm.oldCustomerDays = row.oldCustomerDays;
   editForm.calcCurrency = row.calcCurrency;
   editForm.interceptMin = row.interceptMin;
   editForm.preferCountries = [...row.preferCountries];
@@ -485,6 +487,7 @@ async function handleEditSave() {
     editForm.payFrequency,
     editForm.successCount,
     editForm.failCount,
+    editForm.oldCustomerDays,
   );
   if (successSettingError) {
     message.warning(successSettingError);
@@ -943,7 +946,10 @@ onMounted(() => {
                 allow-clear
                 placeholder="请输入支付CODE"
               />
-              <div class="text-muted-foreground mt-1 text-xs">网关 CODE</div>
+              <div class="text-muted-foreground mt-1 text-xs">
+                有值则网关 ?channel= 用这个
+                CODE；留空仍用通道名。修改后旧地址作废。
+              </div>
             </FormItem>
             <FormItem label="返回页验证">
               <Select
@@ -962,7 +968,11 @@ onMounted(() => {
                 :min="0"
                 class="w-full"
               />
-              <div class="text-muted-foreground mt-1 text-xs">单位 day</div>
+              <div class="text-muted-foreground mt-1 text-xs">
+                这 N
+                天内该邮箱在本通道有过成功单，才按限制里的支付频率和成功/失败次数拦截。0
+                表示不启用这套。
+              </div>
             </FormItem>
             <FormItem label="返回验证IP白名单">
               <Input.TextArea
@@ -1004,7 +1014,8 @@ onMounted(() => {
                 placeholder="请输入支付CODE"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                网关 CODE，一旦修改之前网关作废，请谨慎操作
+                有值则网关 ?channel= 用这个
+                CODE；留空仍用通道名。一旦修改，之前地址作废。
               </div>
             </FormItem>
             <FormItem label="支付模式">
@@ -1122,7 +1133,11 @@ onMounted(() => {
                 :min="0"
                 class="w-full"
               />
-              <div class="text-muted-foreground mt-1 text-xs">单位 day</div>
+              <div class="text-muted-foreground mt-1 text-xs">
+                这 N
+                天内该邮箱在本通道有过成功单，才按限制里的支付频率和成功/失败次数拦截。0
+                表示不启用这套。
+              </div>
             </FormItem>
             <FormItem label="发货模式">
               <RadioGroup v-model:value="infoForm.autoShip">
@@ -1181,8 +1196,8 @@ onMounted(() => {
                 class="w-full"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                回看多少天。须和成功次数或失败次数一起填，都填 0
-                表示不限制。按整条通道计数，不是按某个顾客。
+                仅老客户生效。回看该邮箱多少天；须和成功次数或失败次数、老客户判断时间一起填。都填
+                0 表示不限制。
               </div>
             </FormItem>
             <FormItem label="失败次数">
@@ -1192,9 +1207,9 @@ onMounted(() => {
                 class="w-full"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                这几天内通道最近连续失败达到 N
+                仅老客户：该邮箱这几天内最近连续失败达到 N
                 笔，下一笔建单直接返回失败、不跳支付。中间有一笔成功会重新起算。0
-                不限制。
+                不限制。新客不拦。
               </div>
             </FormItem>
             <FormItem label="金额限制模式">
@@ -1289,8 +1304,8 @@ onMounted(() => {
                 class="w-full"
               />
               <div class="text-muted-foreground mt-1 text-xs">
-                这几天内通道成功总笔数达到 N
-                笔，下一笔建单直接返回失败、不跳支付。0 不限制。
+                仅老客户：该邮箱这几天内成功总笔数达到 N
+                笔，下一笔建单直接返回失败、不跳支付。0 不限制。新客不拦。
               </div>
             </FormItem>
             <FormItem label="失败自动关闭">
