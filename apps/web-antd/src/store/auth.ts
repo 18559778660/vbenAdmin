@@ -12,6 +12,8 @@ import { defineStore } from 'pinia';
 
 import { getAccessCodesApi, getUserInfoApi, loginApi, logoutApi } from '#/api';
 import { $t } from '#/locales';
+import { generateAccess } from '#/router/access';
+import { accessRoutes } from '#/router/routes';
 
 export const useAuthStore = defineStore('auth', () => {
   const accessStore = useAccessStore();
@@ -103,6 +105,25 @@ export const useAuthStore = defineStore('auth', () => {
     return userInfo;
   }
 
+  /** 重新拉取侧边栏菜单和路由，菜单增删改后立刻生效。 */
+  async function reloadAccess() {
+    const userInfo = userStore.userInfo || (await fetchUserInfo());
+    const [accessCodes, { accessibleMenus, accessibleRoutes }] =
+      await Promise.all([
+        getAccessCodesApi(),
+        generateAccess({
+          roles: userInfo.roles ?? [],
+          router,
+          routes: accessRoutes,
+          silent: true,
+        }),
+      ]);
+    accessStore.setAccessCodes(accessCodes);
+    accessStore.setAccessMenus(accessibleMenus);
+    accessStore.setAccessRoutes(accessibleRoutes);
+    accessStore.setIsAccessChecked(true);
+  }
+
   function $reset() {
     loginLoading.value = false;
   }
@@ -113,5 +134,6 @@ export const useAuthStore = defineStore('auth', () => {
     fetchUserInfo,
     loginLoading,
     logout,
+    reloadAccess,
   };
 });

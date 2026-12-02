@@ -13,7 +13,10 @@ import { $t } from '#/locales';
 
 const forbiddenComponent = () => import('#/views/_core/fallback/forbidden.vue');
 
-async function generateAccess(options: GenerateMenuAndRoutesOptions) {
+async function generateAccess(
+  options: GenerateMenuAndRoutesOptions & { silent?: boolean },
+) {
+  const { silent = false, ...rest } = options;
   const pageMap: ComponentRecordType = import.meta.glob('../views/**/*.vue');
 
   const layoutMap: ComponentRecordType = {
@@ -22,12 +25,14 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
   };
 
   return await generateAccessible('backend', {
-    ...options,
+    ...rest,
     fetchMenuListAsync: async () => {
-      message.loading({
-        content: `${$t('common.loadingMenu')}...`,
-        duration: 1.5,
-      });
+      if (!silent) {
+        message.loading({
+          content: `${$t('common.loadingMenu')}...`,
+          duration: 1.5,
+        });
+      }
       return await getAllMenusApi();
     },
     // 可以指定没有权限跳转403页面

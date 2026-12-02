@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { SystemMenuApi } from '#/api/system/menu';
 
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, h, onMounted, reactive, ref, watch } from 'vue';
 
-import { Page } from '@vben/common-ui';
+import { IconPicker, Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -30,14 +30,36 @@ import {
   getMenuList,
   updateMenu,
 } from '#/api/system/menu';
+import { useAuthStore } from '#/store';
 
 defineOptions({ name: 'PermissionMenu' });
+
+const authStore = useAuthStore();
+
+const PLACEHOLDER_COMPONENT = '/_shared/placeholder';
+
+const pageComponents = Object.keys(import.meta.glob('../../**/*.vue'))
+  .map((file) => file.replace(/^\.\.\/\.\.\//, '/').replace(/\.vue$/, ''))
+  .filter((component) => {
+    if (component.startsWith('/_core/') || component.startsWith('/demos/')) {
+      return false;
+    }
+    return component === PLACEHOLDER_COMPONENT || component.endsWith('/index');
+  })
+  .toSorted((a, b) => {
+    if (a === PLACEHOLDER_COMPONENT) return -1;
+    if (b === PLACEHOLDER_COMPONENT) return 1;
+    return a.localeCompare(b);
+  });
+
+const iconPickerInput = h(Input, { class: 'w-full' });
 
 const loading = ref(false);
 const saving = ref(false);
 const menus = ref<SystemMenuApi.SystemMenu[]>([]);
 const modalOpen = ref(false);
 const editingId = ref<null | number>(null);
+const allowDerive = ref(false);
 
 const typeOptions = [
   { label: '目录', value: 0 },
@@ -55,6 +77,7 @@ const form = reactive({
   title: '',
   path: '',
   component: '',
+  ident: '',
   icon: '',
   authCode: '',
   type: 1,
@@ -66,6 +89,26 @@ const form = reactive({
 });
 
 const isEdit = computed(() => editingId.value !== null);
+
+const componentOptions = computed(() => {
+  const options = pageComponents.map((value) => ({
+    label:
+      value === PLACEHOLDER_COMPONENT
+        ? '占位页（功能未做）'
+        : value.replace(/\/index$/, ''),
+    value,
+  }));
+  if (
+    form.component &&
+    !options.some((item) => item.value === form.component)
+  ) {
+    options.unshift({
+      label: `${form.component}（当前）`,
+      value: form.component,
+    });
+  }
+  return options;
+});
 
 const parentTreeData = computed(() => {
   const mapNode = (nodes: SystemMenuApi.SystemMenu[]): any[] =>
@@ -142,7 +185,7 @@ const columns = [
 function typeLabel(type: number) {
   if (type === 0) return '目录';
   if (type === 1) return '菜单';
-  if (type === 2) return '按钮'; // 历史数据可能还有，表单已不可新建
+  if (type === 2) return '按钮';
   return String(type);
 }
 
@@ -151,6 +194,135 @@ function typeColor(type: number) {
   if (type === 2) return 'error';
   return 'default';
 }
+
+function findMenuById(
+  items: SystemMenuApi.SystemMenu[],
+  id: number,
+): SystemMenuApi.SystemMenu | undefined {
+  for (const item of items) {
+    if (item.id === id) return item;
+    if (item.children?.length) {
+      const found = findMenuById(item.children, id);
+      if (found) return found;
+    }
+  }
+}
+
+function lastPathSegment(path: string) {
+  return path.split('/').findLast(Boolean) ?? '';
+}
+
+function joinPath(parentPath: string, child: string) {
+  const parent = parentPath.replace(/\/$/, '');
+  const segment = child.replace(/^\//, '');
+  if (!parent) return `/${segment}`;
+  return `${parent}/${segment}`;
+}
+
+function toPascalCase(path: string) {
+  return path
+    .split('/')
+    .filter(Boolean)
+    .map((segment) =>
+      segment
+        .split(/[-_]/)
+        .filter(Boolean)
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(''),
+    )
+    .join('');
+}
+
+function pathToAuthCode(path: string) {
+  return path.replace(/^\//, '').split('/').filter(Boolean).join(':');
+}
+
+function titleToIdent(title: string) {
+  const slug = title
+    .trim()
+    .toLowerCase()
+    .replaceAll(/\s+/g, '-')
+    .replaceAll(/[^a-z0-9-]/g, '')
+    .replaceAll(/-+/g, '-')
+    .replaceAll(/^-|-$/g, '');
+  return slug || 'page';
+}
+
+function collectUsed(excludeId?: null | number) {
+  const names = new Set<string>();
+  const paths = new Set<string>();
+  const walk = (items: SystemMenuApi.SystemMenu[]) => {
+    for (const item of items) {
+      if (item.id !== excludeId) {
+        names.add(item.name);
+        if (item.path) paths.add(item.path);
+      }
+      if (item.children?.length) walk(item.children);
+    }
+  };
+  walk(menus.value);
+  return { names, paths };
+}
+
+function uniqueName(base: string, used: Set<string>) {
+  if (!base) return '';
+  if (!used.has(base)) return base;
+  let index = 2;
+  while (used.has(`${base}${index}`)) index += 1;
+  return `${base}${index}`;
+}
+
+function uniquePath(base: string, used: Set<string>) {
+  if (!base) return '';
+  if (!used.has(base)) return base;
+  let index = 2;
+  while (used.has(`${base}-${index}`)) index += 1;
+  return `${base}-${index}`;
+}
+
+function applyDerivedFields() {
+  const parent = form.parentId
+    ? findMenuById(menus.value, form.parentId)
+    : undefined;
+  const parentPath = parent?.path ?? '';
+  const { names, paths } = collectUsed(editingId.value);
+
+  if (form.type === 0) {
+    const ident = form.ident.trim().toLowerCase();
+    form.component = '';
+    form.authCode = '';
+    if (!/^[a-z][a-z0-9-]*$/.test(ident)) {
+      form.path = '';
+      form.name = '';
+      return;
+    }
+    form.path = uniquePath(joinPath(parentPath, ident), paths);
+    form.name = uniqueName(toPascalCase(form.path), names);
+    return;
+  }
+
+  if (!form.component) {
+    form.path = '';
+    form.name = '';
+    form.authCode = '';
+    return;
+  }
+
+  const basePath =
+    form.component === PLACEHOLDER_COMPONENT
+      ? joinPath(parentPath, titleToIdent(form.title))
+      : form.component.replace(/\/index$/, '');
+  form.path = uniquePath(basePath, paths);
+  form.name = uniqueName(toPascalCase(form.path), names);
+  form.authCode = pathToAuthCode(form.path);
+}
+
+watch(
+  () => [form.type, form.parentId, form.component, form.ident, form.title],
+  () => {
+    if (allowDerive.value) applyDerivedFields();
+  },
+);
 
 async function loadMenus() {
   loading.value = true;
@@ -167,6 +339,7 @@ function resetForm() {
   form.title = '';
   form.path = '';
   form.component = '';
+  form.ident = '';
   form.icon = '';
   form.authCode = '';
   form.type = 1;
@@ -179,18 +352,23 @@ function resetForm() {
 
 function openCreate(parentId = 0) {
   editingId.value = null;
+  allowDerive.value = false;
   resetForm();
   form.parentId = parentId;
+  allowDerive.value = true;
+  applyDerivedFields();
   modalOpen.value = true;
 }
 
 function openEdit(row: SystemMenuApi.SystemMenu) {
   editingId.value = row.id;
+  allowDerive.value = false;
   form.parentId = row.parentId ?? 0;
   form.name = row.name;
   form.title = row.title;
   form.path = row.path ?? '';
   form.component = row.component ?? '';
+  form.ident = row.type === 0 ? lastPathSegment(row.path ?? '') : '';
   form.icon = row.icon ?? '';
   form.authCode = row.authCode ?? '';
   form.type = row.type;
@@ -199,6 +377,7 @@ function openEdit(row: SystemMenuApi.SystemMenu) {
   form.hideInMenu = !!row.meta?.hideInMenu;
   form.hideChildrenInMenu = !!row.meta?.hideChildrenInMenu;
   form.affixTab = !!row.meta?.affixTab;
+  allowDerive.value = true;
   modalOpen.value = true;
 }
 
@@ -227,8 +406,20 @@ function buildPayload(): SystemMenuApi.MenuPayload {
 }
 
 async function handleSave() {
-  if (!form.name.trim() || !form.title.trim()) {
-    message.warning('请填写路由 Name 和标题');
+  if (!form.title.trim()) {
+    message.warning('请填写标题');
+    return;
+  }
+  if (form.type === 0 && !/^[a-z][a-z0-9-]*$/.test(form.ident.trim())) {
+    message.warning('目录标识用小写英文，例如 permission');
+    return;
+  }
+  if (form.type === 1 && !form.component.trim()) {
+    message.warning('请选择要打开的页面');
+    return;
+  }
+  if (!form.name.trim() || !form.path.trim()) {
+    message.warning('路径还未生成，请先选页面或填写目录标识');
     return;
   }
   saving.value = true;
@@ -243,6 +434,7 @@ async function handleSave() {
     }
     modalOpen.value = false;
     await loadMenus();
+    await authStore.reloadAccess();
   } finally {
     saving.value = false;
   }
@@ -257,6 +449,7 @@ function handleDelete(row: SystemMenuApi.SystemMenu) {
       await deleteMenu(row.id);
       message.success('删除成功');
       await loadMenus();
+      await authStore.reloadAccess();
     },
   });
 }
@@ -279,7 +472,7 @@ onMounted(loadMenus);
 <template>
   <Page
     auto-content-height
-    description="维护侧边栏菜单，改完后重新登录或刷新即可生效"
+    description="挂已有页面或占位页到侧边栏。路径和权限码会自动生成，保存后侧边栏立刻更新"
   >
     <div class="bg-card rounded-lg p-4">
       <div class="mb-4 flex justify-end">
@@ -376,31 +569,47 @@ onMounted(loadMenus);
             @change="onParentChange"
           />
         </FormItem>
-        <FormItem label="路由 Name" required>
-          <Input
-            v-model:value="form.name"
-            placeholder="如 ChannelList，需唯一"
-          />
-        </FormItem>
         <FormItem label="标题" required>
           <Input v-model:value="form.title" placeholder="侧边栏显示标题" />
         </FormItem>
-        <FormItem v-if="form.type !== 2" label="路径">
-          <Input v-model:value="form.path" placeholder="如 /channel/list" />
-        </FormItem>
-        <FormItem v-if="form.type === 1" label="组件">
+        <FormItem v-if="form.type === 0" label="目录标识" required>
           <Input
+            v-model:value="form.ident"
+            placeholder="小写英文，例如 permission"
+          />
+        </FormItem>
+        <FormItem v-if="form.type === 1" label="打开页面" required>
+          <Select
             v-model:value="form.component"
-            placeholder="如 /permission/menu/index"
+            :options="componentOptions"
+            allow-clear
+            class="w-full"
+            option-filter-prop="label"
+            placeholder="选已有页面，没有就选占位页"
+            show-search
           />
         </FormItem>
         <FormItem v-if="form.type !== 2" label="图标">
-          <Input v-model:value="form.icon" placeholder="如 lucide:menu" />
+          <IconPicker
+            v-model="form.icon"
+            :input-component="iconPickerInput"
+            class="w-full"
+            icon-slot="addonAfter"
+            model-value-prop="value"
+            prefix="lucide"
+          />
         </FormItem>
-        <FormItem label="权限码">
+        <FormItem v-if="form.type !== 2" label="路径">
+          <Input v-model:value="form.path" disabled placeholder="自动生成" />
+        </FormItem>
+        <FormItem label="路由 Name">
+          <Input v-model:value="form.name" disabled placeholder="自动生成" />
+        </FormItem>
+        <FormItem v-if="form.type === 1" label="权限码">
           <Input
             v-model:value="form.authCode"
-            placeholder="如 system:menu:list"
+            disabled
+            placeholder="自动生成"
           />
         </FormItem>
         <FormItem label="排序">
