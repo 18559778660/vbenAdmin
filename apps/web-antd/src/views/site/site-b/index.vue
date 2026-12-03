@@ -68,7 +68,7 @@ const searchForm = reactive({
 const createForm = reactive({
   domain: '',
   platformId: undefined as number | undefined,
-  framework: '其他',
+  framework: undefined as string | undefined,
   isFtp: 1 as 0 | 1,
   host: '',
   account: '',

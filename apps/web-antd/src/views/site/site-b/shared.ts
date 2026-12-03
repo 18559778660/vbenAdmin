@@ -48,9 +48,8 @@ export const STATUS_FILTER_OPTIONS = [
 ];
 
 export const FRAMEWORK_OPTIONS = [
-  { label: '其他', value: '其他' },
-  { label: 'shopyy', value: 'shopyy' },
-  { label: 'shopify', value: 'shopify' },
+  { label: 'wordpress', value: 'wordpress' },
+  { label: 'opencart', value: 'opencart' },
 ];
 
 export const FTP_OPTIONS = [

@@ -177,3 +177,11 @@ export async function setChannelAccountStatus(id: number, status: boolean) {
 export async function deleteChannelAccount(id: number) {
   return requestClient.delete(`/channel-accounts/${id}`);
 }
+
+/** 清空关闭列表标记 */
+export async function clearClosedChannelAccounts(data: {
+  ids?: number[];
+  listFilter: 'closed8' | 'restricted' | 'unpaid';
+}) {
+  return requestClient.post('/channel-accounts/clear-closed', data);
+}

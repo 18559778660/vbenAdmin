@@ -27,6 +27,7 @@ import {
 } from 'ant-design-vue';
 
 import {
+  clearClosedChannelAccounts,
   createChannelAccount,
   deleteChannelAccount,
   getAssignUserList,
@@ -63,6 +64,13 @@ defineOptions({ name: 'ChannelAccount' });
 
 type ViewMode = 'create-step1' | 'create-step2' | 'list';
 type ChannelAccountRow = ChannelAccountApi.ChannelAccount;
+type ClosedListFilter = 'closed8' | 'restricted' | 'unpaid';
+
+const CLOSED_LIST_TITLES: Record<ClosedListFilter, string> = {
+  unpaid: '跳转未付关闭列表',
+  restricted: '账号受限关闭列表',
+  closed8: 'B站打不开',
+};
 
 const { RangePicker } = DatePicker;
 
@@ -92,7 +100,6 @@ const applied = reactive({
   createdRange: undefined as [Dayjs, Dayjs] | undefined,
   groupId: undefined as number | undefined,
   assignedUserId: undefined as number | undefined,
-  listFilter: '' as '' | 'closed8' | 'restricted' | 'unpaid',
 });
 
 const loading = ref(false);
@@ -244,6 +251,42 @@ const closed8Count = computed(
   () => accountList.value.filter((row) => row.cannotOpenAt8).length,
 );
 
+const closedListOpen = ref(false);
+const closedListType = ref<ClosedListFilter>('unpaid');
+const closedListLoading = ref(false);
+const closedList = ref<ChannelAccountRow[]>([]);
+const closedListSelectedKeys = ref<number[]>([]);
+
+const closedListTitle = computed(
+  () =>
+    `${CLOSED_LIST_TITLES[closedListType.value]}(${closedList.value.length})`,
+);
+
+const closedListColumns = [
+  { title: 'ID', dataIndex: 'id', key: 'id', width: 80 },
+  { title: '通道', dataIndex: 'channel', key: 'channel', width: 120 },
+  { title: '账号名称', dataIndex: 'accountNo', key: 'accountNo', width: 140 },
+  { title: '别名', dataIndex: 'alias', key: 'alias', width: 140 },
+  { title: '状态', key: 'status', width: 80 },
+  { title: '金额设置', key: 'amountSetting', width: 260 },
+  {
+    title: '备注',
+    dataIndex: 'remark',
+    key: 'remark',
+    width: 140,
+    ellipsis: true,
+  },
+  { title: 'B站', dataIndex: 'siteB', key: 'siteB', width: 160 },
+  { title: '操作时间', dataIndex: 'updatedAt', key: 'updatedAt', width: 180 },
+];
+
+const closedListRowSelection = computed(() => ({
+  selectedRowKeys: closedListSelectedKeys.value,
+  onChange: (keys: (number | string)[]) => {
+    closedListSelectedKeys.value = keys.map(Number);
+  },
+}));
+
 async function loadChannelOptions() {
   try {
     const rows = await getChannelList();
@@ -309,7 +352,6 @@ async function loadList() {
       assignedUserId: applied.assignedUserId,
       createdFrom: applied.createdRange?.[0]?.format('YYYY-MM-DD'),
       createdTo: applied.createdRange?.[1]?.format('YYYY-MM-DD'),
-      listFilter: applied.listFilter || undefined,
     });
   } finally {
     loading.value = false;
@@ -325,7 +367,6 @@ function handleSearch() {
   applied.createdRange = searchForm.createdRange;
   applied.groupId = searchForm.groupId;
   applied.assignedUserId = searchForm.assignedUserId;
-  applied.listFilter = '';
   void loadList();
 }
 
@@ -344,10 +385,38 @@ function resetSearch() {
 function handleRefresh() {
   void loadList();
 }
+async function openClosedList(filter: ClosedListFilter) {
+  closedListType.value = filter;
+  closedListSelectedKeys.value = [];
+  closedListOpen.value = true;
+  closedListLoading.value = true;
+  try {
+    closedList.value = await getChannelAccountList({ listFilter: filter });
+  } finally {
+    closedListLoading.value = false;
+  }
+}
 
-function applyListFilter(filter: typeof applied.listFilter) {
-  applied.listFilter = applied.listFilter === filter ? '' : filter;
-  void loadList();
+function onClearClosedList() {
+  if (closedList.value.length === 0) {
+    message.info('列表为空');
+    return;
+  }
+  Modal.confirm({
+    title: '清空',
+    content: '清空后这些账号会去掉该关闭标记，若没有其他关闭原因会重新启用。',
+    okText: '清空',
+    okType: 'danger',
+    async onOk() {
+      await clearClosedChannelAccounts({
+        listFilter: closedListType.value,
+        ids: closedListSelectedKeys.value,
+      });
+      message.success('已清空');
+      await openClosedList(closedListType.value);
+      await loadList();
+    },
+  });
 }
 
 async function loadConfigOptions() {
@@ -765,7 +834,7 @@ onMounted(async () => {
               新增
             </Button>
             <Button @click="onBatchEdit">批量修改</Button>
-            <Button :class="filterBtnClass" @click="applyListFilter('unpaid')">
+            <Button :class="filterBtnClass" @click="openClosedList('unpaid')">
               <template #icon>
                 <IconifyIcon icon="lucide:clock" />
               </template>
@@ -773,14 +842,14 @@ onMounted(async () => {
             </Button>
             <Button
               :class="filterBtnClass"
-              @click="applyListFilter('restricted')"
+              @click="openClosedList('restricted')"
             >
               <template #icon>
                 <IconifyIcon icon="lucide:clock" />
               </template>
               账号受限关闭列表({{ restrictedCount }})
             </Button>
-            <Button :class="filterBtnClass" @click="applyListFilter('closed8')">
+            <Button :class="filterBtnClass" @click="openClosedList('closed8')">
               <template #icon>
                 <IconifyIcon icon="lucide:clock" />
               </template>
@@ -1455,6 +1524,64 @@ onMounted(async () => {
           </div>
         </div>
       </Form>
+    </Modal>
+
+    <Modal
+      v-model:open="closedListOpen"
+      :footer="null"
+      :title="closedListTitle"
+      destroy-on-close
+      width="1100px"
+    >
+      <div
+        v-if="closedListType === 'unpaid'"
+        class="mb-3 text-sm font-medium text-orange-500"
+      >
+        同一账号有 3 笔支付中订单超过 20 分钟还没付完，下次抽到时停用。
+      </div>
+      <Button
+        class="mb-3 !border-rose-300 !bg-rose-400 !text-white hover:!border-rose-400 hover:!bg-rose-500"
+        @click="onClearClosedList"
+      >
+        <template #icon>
+          <IconifyIcon icon="lucide:circle-x" />
+        </template>
+        清空
+      </Button>
+      <Table
+        :columns="closedListColumns"
+        :data-source="closedList"
+        :loading="closedListLoading"
+        :pagination="false"
+        :row-selection="closedListRowSelection"
+        :scroll="{ x: 1400 }"
+        row-key="id"
+        size="small"
+      >
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.key === 'status'">
+            {{ record.status ? '启用' : '停用' }}
+          </template>
+          <template v-else-if="column.key === 'amountSetting'">
+            <div class="text-xs leading-5">
+              <div>
+                日限单数:
+                {{ record.dailyOrderLimit }}
+                <span class="mx-1">|</span>
+                日限金额:
+                {{ money(record.dailyAmountLimit) }} USD
+              </div>
+              <div>
+                日收笔数:
+                {{ record.dailyRecvCount }}
+                <span class="mx-1">|</span>
+                日收金额:
+                {{ money(record.dailyRecvAmount) }} USD
+              </div>
+            </div>
+          </template>
+        </template>
+      </Table>
     </Modal>
   </Page>
 </template>
