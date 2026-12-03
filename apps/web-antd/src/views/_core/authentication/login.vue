@@ -17,26 +17,22 @@ const formSchema = computed((): VbenFormSchema[] => {
     {
       component: 'VbenInput',
       componentProps: {
+        autocomplete: 'off',
         placeholder: $t('authentication.usernameTip'),
       },
       fieldName: 'username',
       label: $t('authentication.username'),
-      rules: z
-        .string()
-        .min(1, { message: $t('authentication.usernameTip') })
-        .default('admin'),
+      rules: z.string().min(1, { message: $t('authentication.usernameTip') }),
     },
     {
       component: 'VbenInputPassword',
       componentProps: {
+        autocomplete: 'new-password',
         placeholder: $t('authentication.password'),
       },
       fieldName: 'password',
       label: $t('authentication.password'),
-      rules: z
-        .string()
-        .min(1, { message: $t('authentication.passwordTip') })
-        .default('admin123'),
+      rules: z.string().min(1, { message: $t('authentication.passwordTip') }),
     },
     {
       component: markRaw(SliderCaptcha),
@@ -57,6 +53,7 @@ const formSchema = computed((): VbenFormSchema[] => {
     :show-forget-password="false"
     :show-qrcode-login="false"
     :show-register="false"
+    :show-remember-me="false"
     :show-third-party-login="false"
     @submit="authStore.authLogin"
   />
