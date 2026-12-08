@@ -121,6 +121,16 @@ const amountLimitModeOptions = toOptions(AMOUNT_LIMIT_MODE_LABELS);
 const formTitle = computed(() => (editingId.value ? '编辑' : '新增'));
 const isEditing = computed(() => editingId.value !== null);
 
+function remainTotal(value: number) {
+  if (!Number.isFinite(value)) {
+    return '0';
+  }
+  if (Math.abs(value - Math.round(value)) < 0.005) {
+    return String(Math.round(value));
+  }
+  return money(value);
+}
+
 const columns = [
   {
     title: 'ID',
@@ -578,8 +588,10 @@ onMounted(() => {
           <template v-else-if="column.key === 'amountSetting'">
             <div class="text-xs leading-5">
               <div class="mb-1 flex flex-wrap gap-1">
-                <Tag color="blue">总额: {{ money(record.totalAmount) }}</Tag>
-                <Tag :color="record.balance > 0 ? 'green' : 'red'">
+                <Tag :color="record.totalAmount ? 'magenta' : 'red'">
+                  总额: {{ remainTotal(record.totalAmount) }}
+                </Tag>
+                <Tag :color="record.balance ? 'green' : 'red'">
                   余额: {{ money(record.balance) }}
                 </Tag>
               </div>

@@ -218,6 +218,16 @@ function countryLabel(code: string) {
 
 const listData = computed(() => list.value);
 
+function remainTotal(value: number) {
+  if (!Number.isFinite(value)) {
+    return '0';
+  }
+  if (Math.abs(value - Math.round(value)) < 0.005) {
+    return String(Math.round(value));
+  }
+  return money(value);
+}
+
 function buildListParams() {
   const params: {
     id?: number;
@@ -731,8 +741,12 @@ onMounted(() => {
           </template>
           <template v-else-if="column.key === 'remain'">
             <div class="flex flex-col gap-1">
-              <Tag color="blue">总额: {{ record.totalAmount }}</Tag>
-              <Tag color="magenta">余额: {{ record.balance }}</Tag>
+              <Tag :color="record.totalAmount ? 'magenta' : 'red'">
+                总额: {{ remainTotal(record.totalAmount) }}
+              </Tag>
+              <Tag :color="record.balance ? 'green' : 'red'">
+                余额: {{ money(record.balance) }}
+              </Tag>
             </div>
           </template>
           <template v-else-if="column.key === 'amountSetting'">
