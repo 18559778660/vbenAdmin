@@ -50,6 +50,7 @@ export const STATUS_FILTER_OPTIONS = [
 export const FRAMEWORK_OPTIONS = [
   { label: 'wordpress', value: 'wordpress' },
   { label: 'opencart', value: 'opencart' },
+  { label: 'saas', value: 'saas' },
 ];
 
 export const FTP_OPTIONS = [
