@@ -17,6 +17,7 @@ export namespace SiteBApi {
     password: string;
     linkAddress: string;
     runDirectory: string;
+    setupToken: string;
     remark: string;
     createdBy: string;
     createdAt: string;
@@ -41,12 +42,14 @@ export namespace SiteBApi {
     account?: string;
     password?: string;
     runDirectory?: string;
+    setupToken?: string;
   }
 
   export interface UpdatePayload {
     host?: string;
     account?: string;
     password?: string;
+    setupToken?: string;
   }
 
   export interface Gateway {

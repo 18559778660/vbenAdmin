@@ -74,6 +74,7 @@ const createForm = reactive({
   account: '',
   password: '',
   runDirectory: DEFAULT_RUN_DIRECTORY,
+  setupToken: '',
 });
 
 const loading = ref(false);
@@ -124,6 +125,7 @@ const editForm = reactive({
   host: '',
   account: '',
   password: '',
+  setupToken: '',
 });
 
 const columns = [
@@ -251,6 +253,7 @@ function resetCreateForm() {
   createForm.host = '';
   createForm.account = '';
   createForm.password = '';
+  createForm.setupToken = '';
   syncRunDirectoryByPlatform(createForm.platformId);
 }
 
@@ -266,6 +269,10 @@ function validateCreateForm() {
   }
   if (!createForm.platformId) {
     message.warning('请选择通道平台');
+    return false;
+  }
+  if (createForm.framework === 'saas' && !createForm.setupToken.trim()) {
+    message.warning('saas 请填写接入凭证');
     return false;
   }
   return true;
@@ -288,6 +295,7 @@ async function handleCreateSave() {
       runDirectory: isStripePlatform(platformId)
         ? createForm.runDirectory.trim()
         : createForm.runDirectory.trim() || DEFAULT_RUN_DIRECTORY,
+      setupToken: createForm.setupToken.trim(),
     });
     createOpen.value = false;
     message.success('已新增');
@@ -389,6 +397,7 @@ function openEdit(row: SiteBApi.SiteB) {
   editForm.host = row.host;
   editForm.account = row.account;
   editForm.password = row.password;
+  editForm.setupToken = row.setupToken || '';
   editOpen.value = true;
 }
 
@@ -400,6 +409,7 @@ async function handleEditSave() {
       host: editForm.host.trim(),
       account: editForm.account.trim(),
       password: editForm.password,
+      setupToken: editForm.setupToken.trim(),
     });
     editOpen.value = false;
     message.success('已保存');
@@ -650,6 +660,20 @@ onMounted(async () => {
             placeholder="请选择一项"
           />
         </FormItem>
+        <FormItem
+          v-if="createForm.framework === 'saas'"
+          label="接入凭证"
+          required
+        >
+          <InputPassword
+            v-model:value="createForm.setupToken"
+            autocomplete="new-password"
+            placeholder="X-Topwin-Setup-Token"
+          />
+          <div class="text-muted-foreground mt-1 text-xs">
+            saas 提供的管理凭证
+          </div>
+        </FormItem>
         <FormItem label="是否是FTP">
           <Select
             v-model:value="createForm.isFtp"
@@ -726,6 +750,13 @@ onMounted(async () => {
         </FormItem>
         <FormItem label="框架">
           <div>{{ editForm.framework }}</div>
+        </FormItem>
+        <FormItem v-if="editForm.framework === 'saas'" label="接入凭证">
+          <InputPassword
+            v-model:value="editForm.setupToken"
+            autocomplete="new-password"
+            placeholder="X-Topwin-Setup-Token"
+          />
         </FormItem>
         <FormItem label="是否是FTP">
           <div>{{ ftpLabel(editForm.isFtp) }}</div>
