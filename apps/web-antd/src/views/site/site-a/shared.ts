@@ -22,6 +22,7 @@ export const STATUS_COLORS: Record<SiteAStatus, string> = {
 export const FRAMEWORK_OPTIONS = [
   { label: 'woocommerce', value: 'woocommerce' },
   { label: 'shopyy', value: 'shopyy' },
+  { label: 'saas', value: 'saas' },
 ];
 
 export function domainHref(domain: string) {
