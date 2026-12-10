@@ -154,6 +154,7 @@ const columns = [
     minWidth: 200,
   },
   { title: '运行目录', key: 'runDirectory', width: 110 },
+  { title: '代码更新', key: 'codeUpdated', width: 150 },
   { title: '备注', dataIndex: 'remark', key: 'remark', width: 220 },
   { title: '更新', key: 'updated', width: 170 },
   { title: '创建', key: 'created', width: 170 },
@@ -327,6 +328,10 @@ function onSelectionChange(keys: (number | string)[]) {
   selectedRowKeys.value = keys.map(Number);
 }
 
+function isCodeUpdated(row: SiteBApi.SiteB) {
+  return Boolean(row.codeUpdated || row.codeUpdatedAt);
+}
+
 function onUpdateCode() {
   if (selectedRowKeys.value.length === 0) {
     message.warning('请先勾选要更新代码的记录');
@@ -335,27 +340,32 @@ function onUpdateCode() {
   const selected = list.value.filter((row) =>
     selectedRowKeys.value.includes(row.id),
   );
+  const pending = selected.filter((row) => !isCodeUpdated(row));
+  if (pending.length === 0) {
+    message.warning('勾选的站点已更新过代码，不能重复操作');
+    return;
+  }
   const names =
-    selected
+    pending
       .map((row) => row.domain)
       .filter(Boolean)
-      .join('、') || `${selectedRowKeys.value.length} 个站点`;
+      .join('、') || `${pending.length} 个站点`;
   Modal.confirm({
     title: '确认更新代码',
-    content: `将对 ${names} 执行部署并创建 Stripe webhook。线上站点请谨慎操作，确定继续？`,
+    content: `将对 ${names} 执行部署并创建 Stripe webhook。成功后不能再点，确定继续？`,
     okText: '确定更新',
     okType: 'danger',
     cancelText: '取消',
     async onOk() {
-      await runUpdateCode();
+      await runUpdateCode(pending.map((row) => row.id));
     },
   });
 }
 
-async function runUpdateCode() {
+async function runUpdateCode(ids: number[]) {
   updatingCode.value = true;
   try {
-    const results = await updateSiteBCode(selectedRowKeys.value);
+    const results = await updateSiteBCode(ids);
     const failed = results.filter((item) => !item.ok);
     if (failed.length === 0) {
       message.success(`已更新 ${results.length} 个站点`);
@@ -520,6 +530,9 @@ onMounted(async () => {
         :row-selection="{
           selectedRowKeys,
           onChange: onSelectionChange,
+          getCheckboxProps: (record: SiteBApi.SiteB) => ({
+            disabled: isCodeUpdated(record),
+          }),
         }"
         :scroll="{ x: 'max-content' }"
         row-key="id"
@@ -589,6 +602,18 @@ onMounted(async () => {
               </div>
             </div>
           </template>
+          <template v-else-if="column.key === 'codeUpdated'">
+            <template v-if="isCodeUpdated(record as SiteBApi.SiteB)">
+              <Tag color="success">已更新</Tag>
+              <div class="text-muted-foreground mt-1 text-xs">
+                {{ (record as SiteBApi.SiteB).codeUpdatedBy }}
+              </div>
+              <div class="text-muted-foreground text-xs">
+                {{ (record as SiteBApi.SiteB).codeUpdatedAt }}
+              </div>
+            </template>
+            <Tag v-else>未更新</Tag>
+          </template>
           <template v-else-if="column.key === 'runDirectory'">
             <a
               v-if="runDirectoryHref(record as SiteBApi.SiteB)"
@@ -642,7 +667,7 @@ onMounted(async () => {
         <FormItem label="域名" required>
           <Input v-model:value="createForm.domain" placeholder="请输入域名" />
           <div class="text-muted-foreground mt-1 text-xs">
-            必填，如: www.baidu.com
+            必填，只填域名，如 www.baidu.com，不要带 http://、路径或参数
           </div>
         </FormItem>
         <FormItem label="通道平台" required>

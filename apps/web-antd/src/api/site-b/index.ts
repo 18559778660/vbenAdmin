@@ -18,6 +18,9 @@ export namespace SiteBApi {
     linkAddress: string;
     runDirectory: string;
     setupToken: string;
+    codeUpdated: boolean;
+    codeUpdatedAt: string;
+    codeUpdatedBy: string;
     remark: string;
     createdBy: string;
     createdAt: string;
