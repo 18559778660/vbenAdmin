@@ -349,6 +349,15 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.site.stripeWordBank'),
         },
       },
+      {
+        name: 'SiteSystemLog',
+        path: 'system-log',
+        component: () => import('#/views/site/system-log/index.vue'),
+        meta: {
+          icon: 'lucide:scroll-text',
+          title: $t('page.site.systemLog'),
+        },
+      },
     ],
   },
   {

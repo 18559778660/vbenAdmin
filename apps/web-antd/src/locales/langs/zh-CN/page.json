@@ -62,7 +62,8 @@
     "title": "站点管理",
     "siteA": "A站管理",
     "siteB": "B站管理",
-    "stripeWordBank": "Stripe单词库"
+    "stripeWordBank": "Stripe单词库",
+    "systemLog": "系统日志"
   },
   "risk": {
     "title": "风险管理",

@@ -62,7 +62,8 @@
     "title": "Sites",
     "siteA": "Site A",
     "siteB": "Site B",
-    "stripeWordBank": "Stripe Word Bank"
+    "stripeWordBank": "Stripe Word Bank",
+    "systemLog": "System Logs"
   },
   "risk": {
     "title": "Risk",

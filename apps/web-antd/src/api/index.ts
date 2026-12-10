@@ -12,3 +12,4 @@ export * from './site-a';
 export * from './site-b';
 export * from './stripe-wordbank';
 export * from './system';
+export * from './system-log';
