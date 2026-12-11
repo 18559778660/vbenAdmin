@@ -329,7 +329,7 @@ function onSelectionChange(keys: (number | string)[]) {
 }
 
 function isCodeUpdated(row: SiteBApi.SiteB) {
-  return Boolean(row.codeUpdated || row.codeUpdatedAt);
+  return Boolean(row.codeUpdated);
 }
 
 function onUpdateCode() {
@@ -352,7 +352,7 @@ function onUpdateCode() {
       .join('、') || `${pending.length} 个站点`;
   Modal.confirm({
     title: '确认更新代码',
-    content: `将对 ${names} 执行部署并创建 Stripe webhook。成功后不能再点，确定继续？`,
+    content: `将对 ${names} 执行部署并创建 Stripe webhook。壳包成功后锁定；saas 仅在 webhook 创建成功后锁定（配置可重复覆盖）。确定继续？`,
     okText: '确定更新',
     okType: 'danger',
     cancelText: '取消',
