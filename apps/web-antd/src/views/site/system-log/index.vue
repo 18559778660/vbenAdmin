@@ -3,7 +3,7 @@ import type { Dayjs } from 'dayjs';
 
 import type { SystemLogApi } from '#/api/system-log';
 
-import { h, onMounted, reactive, ref } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
@@ -16,7 +16,6 @@ import {
   FormItem,
   Input,
   message,
-  Modal,
   Select,
   Space,
   Table,
@@ -26,6 +25,7 @@ import {
 
 import { getSystemLogList } from '#/api/system-log';
 
+import DetailModal from './detail-modal.vue';
 import {
   ACTION_LABELS,
   ACTION_OPTIONS,
@@ -111,31 +111,12 @@ function resetSearch() {
   void loadList();
 }
 
+const detailOpen = ref(false);
+const detailRow = ref<null | SystemLogApi.SystemLog>(null);
+
 function onViewDetail(row: SystemLogApi.SystemLog) {
-  const text = [
-    `动作：${ACTION_LABELS[row.action] || row.action}`,
-    `结果：${row.ok ? '成功' : '失败'}`,
-    `地址：${row.target || '-'}`,
-    `摘要：${row.message || '-'}`,
-    '',
-    '请求：',
-    row.request || '-',
-    '',
-    '响应：',
-    row.response || '-',
-  ].join('\n');
-  Modal.info({
-    title: `请求日志 #${row.id}`,
-    width: 800,
-    content: h(
-      'pre',
-      {
-        class:
-          'max-h-[480px] overflow-auto whitespace-pre-wrap break-all text-xs',
-      },
-      text,
-    ),
-  });
+  detailRow.value = row;
+  detailOpen.value = true;
 }
 
 onMounted(() => {
@@ -265,5 +246,7 @@ onMounted(() => {
         </template>
       </Table>
     </Card>
+
+    <DetailModal v-model:open="detailOpen" :row="detailRow" />
   </Page>
 </template>
