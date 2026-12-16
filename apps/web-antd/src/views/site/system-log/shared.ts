@@ -2,6 +2,7 @@ export const KIND_OPTIONS = [
   { label: '全部', value: '' },
   { label: '更新代码', value: 'update_code' },
   { label: '支付建单', value: 'gateway_pay' },
+  { label: '订单退款', value: 'order_refund' },
 ];
 
 export const ACTION_OPTIONS = [
@@ -22,6 +23,10 @@ export const ACTION_OPTIONS = [
       { label: '壳包登记回调', value: 'shell_webhook' },
     ],
   },
+  {
+    label: '订单退款',
+    options: [{ label: '管理端退款', value: 'order_refund' }],
+  },
 ];
 
 export const ACTION_LABELS: Record<string, string> = {
@@ -31,6 +36,7 @@ export const ACTION_LABELS: Record<string, string> = {
   saas_webhook: 'saas 登记回调',
   shell_deploy: '壳包部署',
   shell_webhook: '壳包登记回调',
+  order_refund: '管理端退款',
 };
 
 export const RESULT_OPTIONS = [

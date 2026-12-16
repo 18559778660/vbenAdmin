@@ -39,6 +39,7 @@ import {
   getOrderSummary,
   getSiteAList,
   getSiteBList,
+  refundOrder,
 } from '#/api';
 
 import { LOG_TYPE_LABELS } from '../order-log/shared';
@@ -201,7 +202,7 @@ const columns = [
   {
     title: '操作',
     key: 'actions',
-    width: 72,
+    width: 88,
     fixed: 'left' as const,
   },
   {
@@ -529,6 +530,39 @@ async function onViewLogs(row: OrderApi.Order) {
   } finally {
     logLoading.value = false;
   }
+}
+
+function canRefund(row: OrderApi.Order) {
+  return (
+    row.status === 'paid' &&
+    String(row.providerRef || '')
+      .trim()
+      .startsWith('pi_')
+  );
+}
+
+function onRefund(row: OrderApi.Order) {
+  if (!canRefund(row)) {
+    message.warning('仅已支付且有 pi_ 交易号的订单可退款');
+    return;
+  }
+  Modal.confirm({
+    title: '确认退款',
+    content: `确定对订单 ${row.merchantOrder || row.id} 发起全额退款（${row.siteAmount || '-'}）？`,
+    okText: '确认退款',
+    okType: 'danger',
+    cancelText: '取消',
+    async onOk() {
+      try {
+        await refundOrder(row.id);
+        message.success('退款已提交');
+        await loadList();
+      } catch (error: any) {
+        message.error(error?.message || error?.msg || '退款失败');
+        throw error;
+      }
+    },
+  });
 }
 
 async function loadFilterOptions() {
@@ -1014,6 +1048,17 @@ onMounted(() => {
                   @click="onViewLogs(record as OrderApi.Order)"
                 >
                   <IconifyIcon class="size-3.5" icon="lucide:file-text" />
+                </Button>
+              </Tooltip>
+              <Tooltip v-if="canRefund(record as OrderApi.Order)" title="退款">
+                <Button
+                  class="!flex !h-7 !w-7 !items-center !justify-center !p-0"
+                  danger
+                  size="small"
+                  type="primary"
+                  @click="onRefund(record as OrderApi.Order)"
+                >
+                  <IconifyIcon class="size-3.5" icon="lucide:undo-2" />
                 </Button>
               </Tooltip>
             </div>

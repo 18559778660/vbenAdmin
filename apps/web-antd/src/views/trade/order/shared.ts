@@ -6,6 +6,8 @@ export const STATUS_LABELS: Record<TradeOrderStatus, string> = {
   created: '已创建',
   pending: '支付中',
   paid: '已支付',
+  refunding: '退款中',
+  refunded: '已退款',
   failed: '失败',
   cancelled: '已取消',
 };
@@ -14,6 +16,8 @@ export const STATUS_COLORS: Record<TradeOrderStatus, string> = {
   created: 'default',
   pending: 'processing',
   paid: 'success',
+  refunding: 'processing',
+  refunded: 'purple',
   failed: 'error',
   cancelled: 'warning',
 };
@@ -24,6 +28,8 @@ export const STATUS_FILTER_OPTIONS = [
   { label: '已创建', value: 'created' },
   { label: '支付中', value: 'pending' },
   { label: '已支付', value: 'paid' },
+  { label: '退款中', value: 'refunding' },
+  { label: '已退款', value: 'refunded' },
   { label: '失败', value: 'failed' },
   { label: '已取消', value: 'cancelled' },
 ];

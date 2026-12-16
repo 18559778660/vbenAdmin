@@ -4,6 +4,7 @@ export namespace SystemLogApi {
   export type Action =
     | 'gateway_hop'
     | 'gateway_pay'
+    | 'order_refund'
     | 'saas_setup'
     | 'saas_webhook'
     | 'shell_deploy'
@@ -25,7 +26,7 @@ export namespace SystemLogApi {
 
   export interface ListParams {
     domain?: string;
-    kind?: '' | 'gateway_pay' | 'update_code';
+    kind?: '' | 'gateway_pay' | 'order_refund' | 'update_code';
     action?: string;
     ok?: '0' | '1' | '';
     createdFrom?: string;

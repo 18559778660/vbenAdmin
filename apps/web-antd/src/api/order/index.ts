@@ -1,7 +1,14 @@
 import { requestClient } from '#/api/request';
 
 export namespace OrderApi {
-  export type Status = 'cancelled' | 'created' | 'failed' | 'paid' | 'pending';
+  export type Status =
+    | 'cancelled'
+    | 'created'
+    | 'failed'
+    | 'paid'
+    | 'pending'
+    | 'refunded'
+    | 'refunding';
 
   export interface Order {
     /** 支付中心单号 pc_…，业务主键；列表不单独展示 */
@@ -90,4 +97,9 @@ export async function getOrderList(params?: OrderApi.ListParams) {
 /** 订单汇总栏 */
 export async function getOrderSummary() {
   return requestClient.get<OrderApi.Summary>('/orders/summary');
+}
+
+/** 发起壳包全额退款 */
+export async function refundOrder(id: string) {
+  return requestClient.post<OrderApi.Order>(`/orders/${id}/refund`);
 }
