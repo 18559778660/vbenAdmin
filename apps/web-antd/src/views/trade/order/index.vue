@@ -5,7 +5,14 @@ import type { OrderDetailPreview, ToolbarAction } from './shared';
 
 import type { OrderApi, OrderLogApi } from '#/api';
 
-import { onMounted, reactive, ref } from 'vue';
+import {
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
 
 import { Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
@@ -202,7 +209,7 @@ const columns = [
   {
     title: '操作',
     key: 'actions',
-    width: 88,
+    width: 112,
     fixed: 'left' as const,
   },
   {
@@ -673,6 +680,118 @@ async function loadList() {
   }
 }
 
+const orderTableWrapRef = ref<HTMLElement | null>(null);
+let detachOrderTableDrag: (() => void) | null = null;
+
+function isOrderTableInteractiveTarget(target: EventTarget | null) {
+  if (!(target instanceof Element)) {
+    return false;
+  }
+  return !!target.closest(
+    'button, a, input, textarea, select, label, .ant-btn, .ant-checkbox-wrapper, .ant-checkbox, .ant-pagination, [role="button"]',
+  );
+}
+
+function bindOrderTableDragScroll() {
+  detachOrderTableDrag?.();
+  detachOrderTableDrag = null;
+  const root = orderTableWrapRef.value;
+  if (!root) {
+    return;
+  }
+  const scroller =
+    (root.querySelector('.ant-table-content') as HTMLElement | null) ||
+    (root.querySelector('.ant-table-body') as HTMLElement | null);
+  if (!scroller) {
+    return;
+  }
+
+  let dragging = false;
+  let moved = false;
+  let startX = 0;
+  let startScrollLeft = 0;
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.button !== 0 || isOrderTableInteractiveTarget(event.target)) {
+      return;
+    }
+    dragging = true;
+    moved = false;
+    startX = event.clientX;
+    startScrollLeft = scroller.scrollLeft;
+    scroller.classList.add('is-drag-scrolling');
+    try {
+      scroller.setPointerCapture(event.pointerId);
+    } catch {
+      // ignore
+    }
+  };
+
+  const onPointerMove = (event: PointerEvent) => {
+    if (!dragging) {
+      return;
+    }
+    const dx = event.clientX - startX;
+    if (Math.abs(dx) > 3) {
+      moved = true;
+    }
+    scroller.scrollLeft = startScrollLeft - dx;
+    if (moved) {
+      event.preventDefault();
+    }
+  };
+
+  const endDrag = (event: PointerEvent) => {
+    if (!dragging) {
+      return;
+    }
+    dragging = false;
+    scroller.classList.remove('is-drag-scrolling');
+    try {
+      scroller.releasePointerCapture(event.pointerId);
+    } catch {
+      // ignore
+    }
+  };
+
+  const onClickCapture = (event: MouseEvent) => {
+    if (!moved) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    moved = false;
+  };
+
+  scroller.addEventListener('pointerdown', onPointerDown);
+  scroller.addEventListener('pointermove', onPointerMove);
+  scroller.addEventListener('pointerup', endDrag);
+  scroller.addEventListener('pointercancel', endDrag);
+  scroller.addEventListener('click', onClickCapture, true);
+
+  detachOrderTableDrag = () => {
+    scroller.removeEventListener('pointerdown', onPointerDown);
+    scroller.removeEventListener('pointermove', onPointerMove);
+    scroller.removeEventListener('pointerup', endDrag);
+    scroller.removeEventListener('pointercancel', endDrag);
+    scroller.removeEventListener('click', onClickCapture, true);
+    scroller.classList.remove('is-drag-scrolling');
+  };
+}
+
+watch(loading, async (value) => {
+  if (value) {
+    return;
+  }
+  await nextTick();
+  bindOrderTableDragScroll();
+});
+
+onBeforeUnmount(() => {
+  detachOrderTableDrag?.();
+  detachOrderTableDrag = null;
+});
+
 onMounted(() => {
   void loadFilterOptions().catch(() => {
     message.error('加载筛选项失败');
@@ -1013,97 +1132,102 @@ onMounted(() => {
     </Card>
 
     <Card :bordered="false" title="订单列表">
-      <Table
-        :columns="columns"
-        :data-source="list"
-        :loading="loading"
-        :pagination="pagination"
-        :row-selection="{
-          selectedRowKeys,
-          onChange: onSelectionChange,
-        }"
-        :scroll="{ x: 2040 }"
-        row-key="id"
-        size="small"
-        @change="onTableChange"
-      >
-        <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'actions'">
-            <div class="flex flex-col items-center gap-1 py-0.5">
-              <Tooltip title="查看详情">
-                <Button
-                  class="!flex !h-7 !w-7 !items-center !justify-center !p-0"
-                  size="small"
-                  type="primary"
-                  @click="onViewDetail(record as OrderApi.Order)"
+      <div ref="orderTableWrapRef" class="order-table-drag-wrap">
+        <Table
+          :columns="columns"
+          :data-source="list"
+          :loading="loading"
+          :pagination="pagination"
+          :row-selection="{
+            selectedRowKeys,
+            onChange: onSelectionChange,
+          }"
+          :scroll="{ x: 2040 }"
+          row-key="id"
+          size="small"
+          @change="onTableChange"
+        >
+          <template #bodyCell="{ column, record }">
+            <template v-if="column.key === 'actions'">
+              <div class="flex flex-row flex-nowrap items-center gap-1">
+                <Tooltip title="查看详情">
+                  <Button
+                    class="!flex !h-7 !w-7 !items-center !justify-center !p-0"
+                    size="small"
+                    type="primary"
+                    @click="onViewDetail(record as OrderApi.Order)"
+                  >
+                    <IconifyIcon class="size-3.5" icon="lucide:eye" />
+                  </Button>
+                </Tooltip>
+                <Tooltip title="日志">
+                  <Button
+                    class="!flex !h-7 !w-7 !items-center !justify-center !p-0"
+                    size="small"
+                    type="primary"
+                    @click="onViewLogs(record as OrderApi.Order)"
+                  >
+                    <IconifyIcon class="size-3.5" icon="lucide:file-text" />
+                  </Button>
+                </Tooltip>
+                <Tooltip
+                  v-if="canRefund(record as OrderApi.Order)"
+                  title="退款"
                 >
-                  <IconifyIcon class="size-3.5" icon="lucide:eye" />
-                </Button>
-              </Tooltip>
-              <Tooltip title="日志">
-                <Button
-                  class="!flex !h-7 !w-7 !items-center !justify-center !p-0"
-                  size="small"
-                  type="primary"
-                  @click="onViewLogs(record as OrderApi.Order)"
-                >
-                  <IconifyIcon class="size-3.5" icon="lucide:file-text" />
-                </Button>
-              </Tooltip>
-              <Tooltip v-if="canRefund(record as OrderApi.Order)" title="退款">
-                <Button
-                  class="!flex !h-7 !w-7 !items-center !justify-center !p-0"
-                  danger
-                  size="small"
-                  type="primary"
-                  @click="onRefund(record as OrderApi.Order)"
-                >
-                  <IconifyIcon class="size-3.5" icon="lucide:undo-2" />
-                </Button>
-              </Tooltip>
-            </div>
+                  <Button
+                    class="!flex !h-7 !w-7 !items-center !justify-center !p-0"
+                    danger
+                    size="small"
+                    type="primary"
+                    @click="onRefund(record as OrderApi.Order)"
+                  >
+                    <IconifyIcon class="size-3.5" icon="lucide:undo-2" />
+                  </Button>
+                </Tooltip>
+              </div>
+            </template>
+            <template v-else-if="column.key === 'sn'">
+              {{ (record as OrderApi.Order).sn || '-' }}
+            </template>
+            <template v-else-if="column.key === 'merchantOrder'">
+              <span class="break-all font-mono text-xs">
+                {{ (record as OrderApi.Order).merchantOrder || '-' }}
+              </span>
+            </template>
+            <template v-else-if="column.key === 'providerRef'">
+              <span class="break-all font-mono text-xs">
+                {{ (record as OrderApi.Order).providerRef || '-' }}
+              </span>
+            </template>
+            <template v-else-if="column.key === 'siteB'">
+              {{ (record as OrderApi.Order).siteB || '-' }}
+            </template>
+            <template v-else-if="column.key === 'accountName'">
+              {{ (record as OrderApi.Order).accountName || '-' }}
+            </template>
+            <template v-else-if="column.key === 'settleAmount'">
+              {{ (record as OrderApi.Order).settleAmount || '-' }}
+              <span
+                v-if="
+                  (record as OrderApi.Order).settleRate > 0 &&
+                  (record as OrderApi.Order).settleRate < 100
+                "
+                class="text-muted-foreground ml-1 text-xs"
+              >
+                {{ (record as OrderApi.Order).settleRate }}%
+              </span>
+            </template>
+            <template v-else-if="column.key === 'merchantName'">
+              {{ (record as OrderApi.Order).merchantName || '-' }}
+            </template>
+            <template v-else-if="column.key === 'status'">
+              <Tag :color="STATUS_COLORS[(record as OrderApi.Order).status]">
+                {{ STATUS_LABELS[(record as OrderApi.Order).status] }}
+              </Tag>
+            </template>
           </template>
-          <template v-else-if="column.key === 'sn'">
-            {{ (record as OrderApi.Order).sn || '-' }}
-          </template>
-          <template v-else-if="column.key === 'merchantOrder'">
-            <span class="break-all font-mono text-xs">
-              {{ (record as OrderApi.Order).merchantOrder || '-' }}
-            </span>
-          </template>
-          <template v-else-if="column.key === 'providerRef'">
-            <span class="break-all font-mono text-xs">
-              {{ (record as OrderApi.Order).providerRef || '-' }}
-            </span>
-          </template>
-          <template v-else-if="column.key === 'siteB'">
-            {{ (record as OrderApi.Order).siteB || '-' }}
-          </template>
-          <template v-else-if="column.key === 'accountName'">
-            {{ (record as OrderApi.Order).accountName || '-' }}
-          </template>
-          <template v-else-if="column.key === 'settleAmount'">
-            {{ (record as OrderApi.Order).settleAmount || '-' }}
-            <span
-              v-if="
-                (record as OrderApi.Order).settleRate > 0 &&
-                (record as OrderApi.Order).settleRate < 100
-              "
-              class="text-muted-foreground ml-1 text-xs"
-            >
-              {{ (record as OrderApi.Order).settleRate }}%
-            </span>
-          </template>
-          <template v-else-if="column.key === 'merchantName'">
-            {{ (record as OrderApi.Order).merchantName || '-' }}
-          </template>
-          <template v-else-if="column.key === 'status'">
-            <Tag :color="STATUS_COLORS[(record as OrderApi.Order).status]">
-              {{ STATUS_LABELS[(record as OrderApi.Order).status] }}
-            </Tag>
-          </template>
-        </template>
-      </Table>
+        </Table>
+      </div>
     </Card>
 
     <Modal
@@ -1279,5 +1403,16 @@ onMounted(() => {
 <style scoped>
 .trade-order-search :deep(.ant-form-item) {
   margin-bottom: 8px;
+}
+
+.order-table-drag-wrap :deep(.ant-table-content),
+.order-table-drag-wrap :deep(.ant-table-body) {
+  cursor: grab;
+  user-select: none;
+}
+
+.order-table-drag-wrap :deep(.ant-table-content.is-drag-scrolling),
+.order-table-drag-wrap :deep(.ant-table-body.is-drag-scrolling) {
+  cursor: grabbing;
 }
 </style>
