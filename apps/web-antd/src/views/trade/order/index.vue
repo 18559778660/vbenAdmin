@@ -47,6 +47,7 @@ import {
   getSiteAList,
   getSiteBList,
   refundOrder,
+  syncOrderFee,
 } from '#/api';
 
 import { LOG_TYPE_LABELS } from '../order-log/shared';
@@ -83,6 +84,11 @@ const logModalOpen = ref(false);
 const logModalTitle = ref('订单日志');
 const logLoading = ref(false);
 const logList = ref<OrderLogApi.OrderLog[]>([]);
+
+const feeModalOpen = ref(false);
+const feeModalTitle = ref('手续费详情');
+const feeLoading = ref(false);
+const feeRow = ref<null | OrderApi.Order>(null);
 
 const detailModalOpen = ref(false);
 const detail = ref<null | OrderDetailPreview>(null);
@@ -209,7 +215,7 @@ const columns = [
   {
     title: '操作',
     key: 'actions',
-    width: 112,
+    width: 144,
     fixed: 'left' as const,
   },
   {
@@ -276,9 +282,8 @@ const columns = [
   },
   {
     title: '手续费',
-    dataIndex: 'fee',
     key: 'fee',
-    width: 90,
+    width: 120,
   },
   {
     title: '美元偏差',
@@ -546,6 +551,71 @@ function canRefund(row: OrderApi.Order) {
       .trim()
       .startsWith('pi_')
   );
+}
+
+function canViewFee(row: OrderApi.Order) {
+  const status = row.status;
+  if (status !== 'paid' && status !== 'refunding' && status !== 'refunded') {
+    return false;
+  }
+  return String(row.providerRef || '')
+    .trim()
+    .startsWith('pi_');
+}
+
+function formatFeeMinor(amount: number, currency: string) {
+  const code = String(currency || '')
+    .trim()
+    .toUpperCase();
+  const major = Number(amount || 0) / 100;
+  if (!code) {
+    return major.toFixed(2);
+  }
+  return `${code} ${major.toFixed(2)}`;
+}
+
+function patchOrderInList(updated: OrderApi.Order) {
+  const idx = list.value.findIndex((item) => item.id === updated.id);
+  if (idx !== -1) {
+    list.value[idx] = { ...list.value[idx], ...updated };
+  }
+}
+
+async function onViewFee(row: OrderApi.Order) {
+  feeRow.value = row;
+  feeModalTitle.value = `手续费详情 · ${row.merchantOrder || row.id}`;
+  feeModalOpen.value = true;
+  if ((row.feeDetails?.length || 0) > 0 || (row.feeAmount || 0) > 0) {
+    return;
+  }
+  feeLoading.value = true;
+  try {
+    const updated = await syncOrderFee(row.id);
+    feeRow.value = updated;
+    patchOrderInList(updated);
+  } catch (error: any) {
+    message.warning(error?.message || error?.msg || '暂未获取到手续费');
+  } finally {
+    feeLoading.value = false;
+  }
+}
+
+async function onRefreshFee() {
+  const row = feeRow.value;
+  if (!row?.id) {
+    return;
+  }
+  feeLoading.value = true;
+  try {
+    const updated = await syncOrderFee(row.id);
+    feeRow.value = updated;
+    patchOrderInList(updated);
+    message.success('手续费已更新');
+  } catch (error: any) {
+    message.error(error?.message || error?.msg || '刷新手续费失败');
+  } finally {
+    feeLoading.value = false;
+  }
 }
 
 function onRefund(row: OrderApi.Order) {
@@ -1171,6 +1241,21 @@ onMounted(() => {
                   </Button>
                 </Tooltip>
                 <Tooltip
+                  v-if="canViewFee(record as OrderApi.Order)"
+                  title="手续费详情"
+                >
+                  <Button
+                    class="!flex !h-7 !w-7 !items-center !justify-center !p-0"
+                    size="small"
+                    @click="onViewFee(record as OrderApi.Order)"
+                  >
+                    <IconifyIcon
+                      class="size-3.5"
+                      icon="lucide:badge-dollar-sign"
+                    />
+                  </Button>
+                </Tooltip>
+                <Tooltip
                   v-if="canRefund(record as OrderApi.Order)"
                   title="退款"
                 >
@@ -1185,6 +1270,17 @@ onMounted(() => {
                   </Button>
                 </Tooltip>
               </div>
+            </template>
+            <template v-else-if="column.key === 'fee'">
+              <button
+                v-if="canViewFee(record as OrderApi.Order)"
+                class="cursor-pointer border-0 bg-transparent p-0 text-left text-[#1677ff] hover:underline"
+                type="button"
+                @click="onViewFee(record as OrderApi.Order)"
+              >
+                {{ (record as OrderApi.Order).fee || '-' }}
+              </button>
+              <span v-else>{{ (record as OrderApi.Order).fee || '-' }}</span>
             </template>
             <template v-else-if="column.key === 'sn'">
               {{ (record as OrderApi.Order).sn || '-' }}
@@ -1396,6 +1492,58 @@ onMounted(() => {
           </template>
         </template>
       </Table>
+    </Modal>
+
+    <Modal
+      v-model:open="feeModalOpen"
+      :footer="null"
+      :title="feeModalTitle"
+      destroy-on-close
+      width="640px"
+    >
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <div class="text-sm text-gray-500">合计：{{ feeRow?.fee || '-' }}</div>
+        <Button :loading="feeLoading" size="small" @click="onRefreshFee">
+          刷新手续费
+        </Button>
+      </div>
+      <Table
+        :columns="[
+          { title: '名称', dataIndex: 'name', key: 'name' },
+          { title: '货币', dataIndex: 'currency', key: 'currency', width: 100 },
+          {
+            title: '金额(最小单位)',
+            dataIndex: 'amount',
+            key: 'amount',
+            width: 140,
+          },
+          { title: '金额', key: 'amountText', width: 140 },
+        ]"
+        :data-source="feeRow?.feeDetails || []"
+        :loading="feeLoading"
+        :pagination="false"
+        row-key="name"
+        size="small"
+      >
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.key === 'amountText'">
+            {{
+              formatFeeMinor(
+                (record as OrderApi.FeeDetailItem).amount,
+                (record as OrderApi.FeeDetailItem).currency ||
+                  feeRow?.feeCurrency ||
+                  '',
+              )
+            }}
+          </template>
+        </template>
+      </Table>
+      <div
+        v-if="!feeLoading && !(feeRow?.feeDetails || []).length"
+        class="py-6 text-center text-gray-400"
+      >
+        暂无分项明细（可点刷新重试）
+      </div>
     </Modal>
   </Page>
 </template>

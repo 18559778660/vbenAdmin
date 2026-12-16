@@ -41,7 +41,7 @@ const loading = ref(false);
 const list = ref<SystemLogApi.SystemLog[]>([]);
 const searchForm = reactive({
   domain: '',
-  kind: '' as '' | 'gateway_pay' | 'order_refund' | 'update_code',
+  kind: '' as '' | 'gateway_pay' | 'order_fee' | 'order_refund' | 'update_code',
   action: '' as string,
   ok: '' as '0' | '1' | '',
   createdRange: undefined as [Dayjs, Dayjs] | undefined,

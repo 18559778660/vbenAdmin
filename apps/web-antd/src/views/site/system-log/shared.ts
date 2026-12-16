@@ -3,6 +3,7 @@ export const KIND_OPTIONS = [
   { label: '更新代码', value: 'update_code' },
   { label: '支付建单', value: 'gateway_pay' },
   { label: '订单退款', value: 'order_refund' },
+  { label: '订单手续费', value: 'order_fee' },
 ];
 
 export const ACTION_OPTIONS = [
@@ -27,6 +28,10 @@ export const ACTION_OPTIONS = [
     label: '订单退款',
     options: [{ label: '管理端退款', value: 'order_refund' }],
   },
+  {
+    label: '订单手续费',
+    options: [{ label: '查手续费', value: 'order_fee' }],
+  },
 ];
 
 export const ACTION_LABELS: Record<string, string> = {
@@ -37,6 +42,7 @@ export const ACTION_LABELS: Record<string, string> = {
   shell_deploy: '壳包部署',
   shell_webhook: '壳包登记回调',
   order_refund: '管理端退款',
+  order_fee: '查手续费',
 };
 
 export const RESULT_OPTIONS = [
@@ -81,6 +87,13 @@ const FIELD_LABELS: Record<string, string> = {
   stripe_email: 'Stripe 邮箱',
   stripe_business_name: 'Stripe 商户名',
   stripe_account_error: 'Stripe 账号查询失败',
+  is_fee: '查手续费',
+  transaction_numbers: '交易号列表',
+  payment_intent: 'PaymentIntent',
+  fee_details: '手续费分项',
+  fee_currency: '手续费币种',
+  source: '来源',
+  pending: '待生成',
   client_ip: '客户 IP',
   client_order_discount: '折扣',
   client_order_subtotal: '小计',

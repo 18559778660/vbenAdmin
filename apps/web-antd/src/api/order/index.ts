@@ -10,6 +10,13 @@ export namespace OrderApi {
     | 'refunded'
     | 'refunding';
 
+  export interface FeeDetailItem {
+    name: string;
+    currency: string;
+    /** 最小货币单位 */
+    amount: number;
+  }
+
   export interface Order {
     /** 支付中心单号 pc_…，业务主键；列表不单独展示 */
     id: string;
@@ -33,6 +40,8 @@ export namespace OrderApi {
     tradeAmount: string;
     fee: string;
     feeAmount?: number;
+    feeCurrency?: string;
+    feeDetails?: FeeDetailItem[];
     usdDiff: string;
     settleRate: number;
     settleAmount: string;
@@ -102,4 +111,9 @@ export async function getOrderSummary() {
 /** 发起壳包全额退款 */
 export async function refundOrder(id: string) {
   return requestClient.post<OrderApi.Order>(`/orders/${id}/refund`);
+}
+
+/** 补拉 / 刷新 Stripe 手续费 */
+export async function syncOrderFee(id: string) {
+  return requestClient.post<OrderApi.Order>(`/orders/${id}/sync-fee`);
 }
