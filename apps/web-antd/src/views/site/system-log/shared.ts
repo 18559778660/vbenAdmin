@@ -13,6 +13,7 @@ export const ACTION_OPTIONS = [
     options: [
       { label: '网关建单', value: 'gateway_pay' },
       { label: '转 B 站 hop', value: 'gateway_hop' },
+      { label: 'A站自动审核', value: 'site_a_auto_audit' },
     ],
   },
   {
@@ -37,6 +38,7 @@ export const ACTION_OPTIONS = [
 export const ACTION_LABELS: Record<string, string> = {
   gateway_pay: '网关建单',
   gateway_hop: '转 B 站 hop',
+  site_a_auto_audit: 'A站自动审核',
   saas_setup: 'saas 配置写入',
   saas_webhook: 'saas 登记回调',
   shell_deploy: '壳包部署',
