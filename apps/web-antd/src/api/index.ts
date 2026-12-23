@@ -5,6 +5,7 @@ export * from './channel-assign';
 export * from './channel-group';
 export * from './core';
 export * from './dashboard';
+export * from './logistics';
 export * from './merchant';
 export * from './order';
 export * from './order-log';

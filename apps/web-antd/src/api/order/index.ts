@@ -33,6 +33,7 @@ export namespace OrderApi {
     channel: string;
     channelAccountId: number;
     accountName: string;
+    accountDisplay?: string;
     provider: string;
     amount: number;
     currency: string;

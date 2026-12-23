@@ -254,7 +254,7 @@ const columns = [
     title: '支付通道',
     dataIndex: 'channel',
     key: 'channel',
-    width: 120,
+    width: 240,
   },
   {
     title: '支付账号',
@@ -480,7 +480,7 @@ async function exportOrders() {
       row.id || '',
       row.providerRef || '',
       row.siteB || '',
-      row.channel || '',
+      [row.channel, row.accountDisplay].filter(Boolean).join(' '),
       row.provider || '',
       row.accountName || '',
       row.siteAmount || '',
@@ -1212,7 +1212,7 @@ onMounted(() => {
             selectedRowKeys,
             onChange: onSelectionChange,
           }"
-          :scroll="{ x: 2040 }"
+          :scroll="{ x: 2160 }"
           row-key="id"
           size="small"
           @change="onTableChange"
@@ -1297,6 +1297,15 @@ onMounted(() => {
             </template>
             <template v-else-if="column.key === 'siteB'">
               {{ (record as OrderApi.Order).siteB || '-' }}
+            </template>
+            <template v-else-if="column.key === 'channel'">
+              <div>{{ (record as OrderApi.Order).channel || '-' }}</div>
+              <div
+                v-if="(record as OrderApi.Order).accountDisplay"
+                class="text-muted-foreground break-all text-xs"
+              >
+                {{ (record as OrderApi.Order).accountDisplay }}
+              </div>
             </template>
             <template v-else-if="column.key === 'accountName'">
               {{ (record as OrderApi.Order).accountName || '-' }}

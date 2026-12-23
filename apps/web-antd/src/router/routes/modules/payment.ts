@@ -287,10 +287,10 @@ const routes: RouteRecordRaw[] = [
       {
         name: 'LogisticsOrder',
         path: 'order',
-        component: Placeholder,
+        component: () => import('#/views/logistics/order/index.vue'),
         meta: {
           icon: 'lucide:package',
-          title: $t('page.logistics.order'),
+          title: $t('page.logistics.title'),
         },
       },
       {
