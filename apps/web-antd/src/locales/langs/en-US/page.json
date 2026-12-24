@@ -54,7 +54,7 @@
   },
   "logistics": {
     "title": "Logistics",
-    "order": "Logistics Orders",
+    "order": "Logistics List",
     "channel": "Logistics Channels",
     "track": "Tracking"
   },

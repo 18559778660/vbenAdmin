@@ -1212,7 +1212,7 @@ onMounted(() => {
             selectedRowKeys,
             onChange: onSelectionChange,
           }"
-          :scroll="{ x: 2160 }"
+          :scroll="{ x: 2040 }"
           row-key="id"
           size="small"
           @change="onTableChange"
@@ -1297,15 +1297,6 @@ onMounted(() => {
             </template>
             <template v-else-if="column.key === 'siteB'">
               {{ (record as OrderApi.Order).siteB || '-' }}
-            </template>
-            <template v-else-if="column.key === 'channel'">
-              <div>{{ (record as OrderApi.Order).channel || '-' }}</div>
-              <div
-                v-if="(record as OrderApi.Order).accountDisplay"
-                class="text-muted-foreground break-all text-xs"
-              >
-                {{ (record as OrderApi.Order).accountDisplay }}
-              </div>
             </template>
             <template v-else-if="column.key === 'accountName'">
               {{ (record as OrderApi.Order).accountName || '-' }}

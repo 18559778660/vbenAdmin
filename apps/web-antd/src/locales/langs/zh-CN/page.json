@@ -54,7 +54,7 @@
   },
   "logistics": {
     "title": "物流管理",
-    "order": "物流订单",
+    "order": "物流列表",
     "channel": "物流渠道",
     "track": "物流轨迹"
   },
