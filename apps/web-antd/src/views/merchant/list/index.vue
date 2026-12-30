@@ -255,7 +255,7 @@ async function handleCreate() {
       contact: createForm.contact.trim(),
       rateDiff: createForm.rateDiff,
       holdRate: createForm.holdRate,
-      mutualHoldRate: createForm.mutualHoldRate,
+      mutualHoldRate: 0,
       confirmEmail: createForm.confirmEmail,
       auditSiteA: createForm.auditSiteA,
       autoShip: createForm.autoShip,
@@ -309,7 +309,6 @@ async function handleEdit() {
       parentId: editForm.parentId ?? 0,
       rateDiff: editForm.rateDiff,
       holdRate: editForm.holdRate,
-      mutualHoldRate: editForm.mutualHoldRate,
       confirmEmail: editForm.confirmEmail,
       auditSiteA: editForm.auditSiteA,
       autoShip: editForm.autoShip,
@@ -476,6 +475,8 @@ onMounted(async () => {
             v-model:value="searchForm.mutualHoldStatus"
             :options="holdStatusOptions"
             class="w-32"
+            disabled
+            placeholder="暂未开放"
           />
         </FormItem>
         <FormItem>
@@ -679,9 +680,10 @@ onMounted(async () => {
             v-model:value="createForm.mutualHoldRate"
             :min="0"
             class="w-full"
+            disabled
           />
           <div class="text-muted-foreground mt-1 text-xs">
-            默认 0。假如设置为 10，该商户每成功 9 单后的第 10 单会显示失败
+            暂未开放。互抛扣单需配合通道「一抛」使用，一抛当前关闭
           </div>
         </FormItem>
         <FormItem label="是否发送确认邮件">
@@ -766,9 +768,10 @@ onMounted(async () => {
             v-model:value="editForm.mutualHoldRate"
             :min="0"
             class="w-full"
+            disabled
           />
           <div class="text-muted-foreground mt-1 text-xs">
-            默认 0。假如设置为 10，该商户每成功 9 单后的第 10 单会显示失败
+            暂未开放。互抛扣单需配合通道「一抛」使用，一抛当前关闭
           </div>
         </FormItem>
         <FormItem label="邮件">

@@ -47,6 +47,8 @@ export namespace OrderApi {
     settleRate: number;
     settleAmount: string;
     status: Status;
+    held?: boolean;
+    holdRate?: number;
     errorMessage?: string;
     customerName?: string;
     customerEmail?: string;
@@ -75,6 +77,7 @@ export namespace OrderApi {
     orderNo?: string;
     siteA?: string;
     status?: '' | Status;
+    held?: '1' | '';
     payMethod?: string;
     accountId?: number;
     siteB?: string;

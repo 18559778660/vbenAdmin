@@ -230,9 +230,8 @@ const routes: RouteRecordRaw[] = [
       {
         name: 'TradeHoldList',
         path: 'hold',
-        component: Placeholder,
+        component: () => import('#/views/trade/hold/index.vue'),
         meta: {
-          hideInMenu: true,
           icon: 'lucide:hand',
           title: $t('page.trade.hold'),
         },

@@ -306,7 +306,7 @@ const columns = [
   {
     title: '交易状态',
     key: 'status',
-    width: 100,
+    width: 140,
     fixed: 'right' as const,
   },
 ];
@@ -1317,9 +1317,14 @@ onMounted(() => {
               {{ (record as OrderApi.Order).merchantName || '-' }}
             </template>
             <template v-else-if="column.key === 'status'">
-              <Tag :color="STATUS_COLORS[(record as OrderApi.Order).status]">
-                {{ STATUS_LABELS[(record as OrderApi.Order).status] }}
-              </Tag>
+              <Space :size="4">
+                <Tag :color="STATUS_COLORS[(record as OrderApi.Order).status]">
+                  {{ STATUS_LABELS[(record as OrderApi.Order).status] }}
+                </Tag>
+                <Tag v-if="(record as OrderApi.Order).held" color="orange">
+                  扣单
+                </Tag>
+              </Space>
             </template>
           </template>
         </Table>
