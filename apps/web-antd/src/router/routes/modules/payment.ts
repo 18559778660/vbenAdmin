@@ -428,7 +428,7 @@ const routes: RouteRecordRaw[] = [
       {
         name: 'EmailTemplate',
         path: 'template',
-        component: Placeholder,
+        component: () => import('#/views/email/template/index.vue'),
         meta: {
           icon: 'lucide:file-text',
           title: $t('page.email.template'),
@@ -437,7 +437,7 @@ const routes: RouteRecordRaw[] = [
       {
         name: 'EmailRecord',
         path: 'record',
-        component: Placeholder,
+        component: () => import('#/views/email/record/index.vue'),
         meta: {
           icon: 'lucide:send',
           title: $t('page.email.record'),
@@ -446,7 +446,7 @@ const routes: RouteRecordRaw[] = [
       {
         name: 'EmailConfig',
         path: 'config',
-        component: Placeholder,
+        component: () => import('#/views/email/config/index.vue'),
         meta: {
           icon: 'lucide:settings-2',
           title: $t('page.email.config'),
