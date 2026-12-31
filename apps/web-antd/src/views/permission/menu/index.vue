@@ -37,15 +37,38 @@ defineOptions({ name: 'PermissionMenu' });
 const authStore = useAuthStore();
 
 const PLACEHOLDER_COMPONENT = '/_shared/placeholder';
+const SELF_COMPONENT = '/permission/menu/index';
 
-const pageComponents = Object.keys(import.meta.glob('../../**/*.vue'))
-  .map((file) => file.replace(/^\.\.\/\.\.\//, '/').replace(/\.vue$/, ''))
-  .filter((component) => {
-    if (component.startsWith('/_core/') || component.startsWith('/demos/')) {
-      return false;
-    }
-    return component === PLACEHOLDER_COMPONENT || component.endsWith('/index');
-  })
+function globKeyToComponent(file: string) {
+  const key = file.replaceAll('\\', '/').replace(/\.vue(?:\?.*)?$/, '');
+  if (key.startsWith('../../')) {
+    return `/${key.slice('../../'.length)}`;
+  }
+  if (key === './index' || key === 'index') {
+    return SELF_COMPONENT;
+  }
+  return '';
+}
+
+function isSelectablePage(component: string) {
+  if (!/^\/[\w@-]+(?:\/[\w@.-]+)*$/.test(component)) {
+    return false;
+  }
+  if (component.startsWith('/_core/') || component.startsWith('/demos/')) {
+    return false;
+  }
+  return component === PLACEHOLDER_COMPONENT || component.endsWith('/index');
+}
+
+const pageComponents = [
+  ...new Set([
+    SELF_COMPONENT,
+    ...Object.keys(import.meta.glob('../../**/*.vue')).map((file) =>
+      globKeyToComponent(file),
+    ),
+  ]),
+]
+  .filter((component) => isSelectablePage(component))
   .toSorted((a, b) => {
     if (a === PLACEHOLDER_COMPONENT) return -1;
     if (b === PLACEHOLDER_COMPONENT) return 1;
@@ -59,6 +82,7 @@ const saving = ref(false);
 const menus = ref<SystemMenuApi.SystemMenu[]>([]);
 const modalOpen = ref(false);
 const editingId = ref<null | number>(null);
+const lockedParentId = ref<null | number>(null);
 const allowDerive = ref(false);
 
 const typeOptions = [
@@ -89,6 +113,16 @@ const form = reactive({
 });
 
 const isEdit = computed(() => editingId.value !== null);
+const parentLocked = computed(() => lockedParentId.value !== null);
+const lockedParentTitle = computed(() => {
+  if (!lockedParentId.value) return '';
+  return findMenuById(menus.value, lockedParentId.value)?.title ?? '';
+});
+const modalTitle = computed(() => {
+  if (isEdit.value) return '编辑菜单';
+  if (parentLocked.value) return '新增下级';
+  return '新增菜单';
+});
 
 const componentOptions = computed(() => {
   const options = pageComponents.map((value) => ({
@@ -100,6 +134,7 @@ const componentOptions = computed(() => {
   }));
   if (
     form.component &&
+    isSelectablePage(form.component) &&
     !options.some((item) => item.value === form.component)
   ) {
     options.unshift({
@@ -107,7 +142,10 @@ const componentOptions = computed(() => {
       value: form.component,
     });
   }
-  return options;
+  return options.filter(
+    (item) =>
+      item.label !== '.' && item.label !== '..' && item.value !== './index',
+  );
 });
 
 const parentTreeData = computed(() => {
@@ -350,8 +388,9 @@ function resetForm() {
   form.affixTab = false;
 }
 
-function openCreate(parentId = 0) {
+function openCreate(parentId = 0, lockParent = false) {
   editingId.value = null;
+  lockedParentId.value = lockParent ? parentId : null;
   allowDerive.value = false;
   resetForm();
   form.parentId = parentId;
@@ -362,6 +401,7 @@ function openCreate(parentId = 0) {
 
 function openEdit(row: SystemMenuApi.SystemMenu) {
   editingId.value = row.id;
+  lockedParentId.value = null;
   allowDerive.value = false;
   form.parentId = row.parentId ?? 0;
   form.name = row.name;
@@ -418,6 +458,10 @@ async function handleSave() {
     message.warning('请选择要打开的页面');
     return;
   }
+  if (form.type === 1 && !isSelectablePage(form.component.trim())) {
+    message.warning('请选择有效页面');
+    return;
+  }
   if (!form.name.trim() || !form.path.trim()) {
     message.warning('路径还未生成，请先选页面或填写目录标识');
     return;
@@ -463,7 +507,7 @@ function onDeleteClick(record: Record<string, any>) {
 }
 
 function onAppendClick(record: Record<string, any>) {
-  openCreate(Number(record.id) || 0);
+  openCreate(Number(record.id) || 0, true);
 }
 
 onMounted(loadMenus);
@@ -541,7 +585,7 @@ onMounted(loadMenus);
     <Modal
       v-model:open="modalOpen"
       :confirm-loading="saving"
-      :title="isEdit ? '编辑菜单' : '新增菜单'"
+      :title="modalTitle"
       destroy-on-close
       width="640px"
       @ok="handleSave"
@@ -559,7 +603,9 @@ onMounted(loadMenus);
           </RadioGroup>
         </FormItem>
         <FormItem label="上级菜单">
+          <Input v-if="parentLocked" :value="lockedParentTitle" disabled />
           <TreeSelect
+            v-else
             v-model:value="form.parentId"
             :tree-data="parentTreeData"
             allow-clear
@@ -627,6 +673,9 @@ onMounted(loadMenus);
         </FormItem>
         <FormItem v-if="form.type === 0" label="隐藏子菜单">
           <Switch v-model:checked="form.hideChildrenInMenu" />
+          <div class="mt-1 text-xs text-gray-400">
+            打开后侧边栏不显示子菜单，点击该目录不会打开页面。
+          </div>
         </FormItem>
         <FormItem v-if="form.type === 1" label="固定标签">
           <Switch v-model:checked="form.affixTab" />

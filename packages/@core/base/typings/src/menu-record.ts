@@ -45,6 +45,11 @@ interface MenuRecordRaw extends MenuRecordBadgeRaw {
    */
   disabled?: boolean;
   /**
+   * 隐藏子菜单后，点击该目录不跳转
+   * @default false
+   */
+  hideChildrenInMenu?: boolean;
+  /**
    * 图标名
    */
   icon?: Component | string;

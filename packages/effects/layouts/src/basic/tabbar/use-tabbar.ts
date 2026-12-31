@@ -71,7 +71,7 @@ export function useTabbar() {
     const affixTabs = filterTree(router.getRoutes(), (route) => {
       return !!route.meta?.affixTab;
     });
-    tabbarStore.setAffixTabs(affixTabs);
+    tabbarStore.syncAffixTabs(affixTabs);
   };
 
   // 点击tab,跳转路由

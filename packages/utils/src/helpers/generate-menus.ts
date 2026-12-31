@@ -49,6 +49,14 @@ function generateMenus(
     // 确保菜单名称不为空
     const name = (title || routeName || '') as string;
 
+    const routeChildren = route.children ?? [];
+    // 子菜单本身都已隐藏时，目录仍作为唯一入口，继续跳到默认子页面。
+    const childrenAlreadyHidden =
+      routeChildren.length > 0 &&
+      routeChildren.every((child) => child.meta?.hideInMenu);
+    const ignoreClick =
+      hideChildrenInMenu && routeChildren.length > 0 && !childrenAlreadyHidden;
+
     // 处理子菜单
     const resultChildren = hideChildrenInMenu
       ? []
@@ -62,14 +70,20 @@ function generateMenus(
       });
     }
 
-    // 确定最终路径
-    const resultPath = hideChildrenInMenu ? redirect || path : link || path;
+    // 隐藏可见子菜单时停在目录自己的路径，点击不再进入第一个子页面。
+    let resultPath = link || path;
+    if (ignoreClick) {
+      resultPath = path;
+    } else if (hideChildrenInMenu) {
+      resultPath = redirect || path;
+    }
 
     return {
       activeIcon,
       badge,
       badgeType,
       badgeVariants,
+      ...(ignoreClick ? { hideChildrenInMenu: true } : {}),
       icon,
       name,
       query,

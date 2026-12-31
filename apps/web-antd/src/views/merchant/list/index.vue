@@ -683,6 +683,9 @@ onMounted(async () => {
             disabled
           />
           <div class="text-muted-foreground mt-1 text-xs">
+            默认 0。假如设置为 10，该商户每成功 9 单后的第 10 单会显示失败
+          </div>
+          <div class="text-muted-foreground mt-1 text-xs">
             暂未开放。互抛扣单需配合通道「一抛」使用，一抛当前关闭
           </div>
         </FormItem>
@@ -770,6 +773,9 @@ onMounted(async () => {
             class="w-full"
             disabled
           />
+          <div class="text-muted-foreground mt-1 text-xs">
+            默认 0。假如设置为 10，该商户每成功 9 单后的第 10 单会显示失败
+          </div>
           <div class="text-muted-foreground mt-1 text-xs">
             暂未开放。互抛扣单需配合通道「一抛」使用，一抛当前关闭
           </div>

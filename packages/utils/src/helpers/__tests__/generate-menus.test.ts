@@ -58,6 +58,7 @@ describe('generateMenus', () => {
         badge: undefined,
         badgeType: undefined,
         badgeVariants: undefined,
+        hideChildrenInMenu: true,
         icon: 'about-icon',
         name: '关于',
         order: undefined,

@@ -7,7 +7,7 @@ import { useRoute } from 'vue-router';
 
 import { preferences } from '@vben/preferences';
 import { useAccessStore } from '@vben/stores';
-import { findRootMenuByPath } from '@vben/utils';
+import { findMenuByPath, findRootMenuByPath } from '@vben/utils';
 
 import { useNavigation } from './use-navigation';
 
@@ -33,6 +33,12 @@ function useExtraMenu(useRootMenus?: ComputedRef<MenuRecordRaw[]>) {
    * @param menu
    */
   const handleMixedMenuSelect = async (menu: MenuRecordRaw) => {
+    if (
+      menu.hideChildrenInMenu ||
+      findMenuByPath(menus.value, menu.path)?.hideChildrenInMenu
+    ) {
+      return;
+    }
     const _extraMenus = menu?.children ?? [];
     const hasChildren = _extraMenus.length > 0;
 

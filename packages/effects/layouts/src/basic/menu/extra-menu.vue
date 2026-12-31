@@ -5,6 +5,9 @@ import type { MenuProps } from '@vben-core/menu-ui';
 
 import { useRoute } from 'vue-router';
 
+import { useAccessStore } from '@vben/stores';
+import { findMenuByPath } from '@vben/utils';
+
 import { Menu } from '@vben-core/menu-ui';
 
 import { useNavigation } from './use-navigation';
@@ -20,9 +23,13 @@ withDefaults(defineProps<Props>(), {
 });
 
 const route = useRoute();
+const accessStore = useAccessStore();
 const { navigation } = useNavigation();
 
 async function handleSelect(key: string) {
+  if (findMenuByPath(accessStore.accessMenus, key)?.hideChildrenInMenu) {
+    return;
+  }
   await navigation(key);
 }
 </script>

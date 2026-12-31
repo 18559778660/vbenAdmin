@@ -89,6 +89,42 @@ describe('useAccessStore', () => {
     expect(store.tabs.length).toBe(0);
   });
 
+  it('unpins existing tabs when menu affix is turned off', () => {
+    const store = useTabbarStore();
+    store.tabs.push({
+      fullPath: '/dashboard/analytics',
+      key: '/dashboard/analytics',
+      meta: { affixTab: true, title: '首页' },
+      name: 'DashboardAnalytics',
+      path: '/dashboard/analytics',
+    } as any);
+
+    store.syncAffixTabs([]);
+
+    expect(store.tabs[0]?.meta?.affixTab).toBe(false);
+  });
+
+  it('pins tabs again when menu affix is turned on', () => {
+    const store = useTabbarStore();
+    store.tabs.push({
+      fullPath: '/basic-config/card-bin',
+      key: '/basic-config/card-bin',
+      meta: { title: '卡头验证' },
+      name: 'BasicConfigCardBin',
+      path: '/basic-config/card-bin',
+    } as any);
+
+    store.syncAffixTabs([
+      {
+        meta: { affixTab: true, title: '卡头验证' },
+        name: 'BasicConfigCardBin',
+        path: '/basic-config/card-bin',
+      } as any,
+    ]);
+
+    expect(store.tabs[0]?.meta?.affixTab).toBe(true);
+  });
+
   it('does not close an affix tab', () => {
     const store = useTabbarStore();
     const affixTab: any = {

@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router';
 
 import { preferences, usePreferences } from '@vben/preferences';
 import { useAccessStore } from '@vben/stores';
-import { findRootMenuByPath } from '@vben/utils';
+import { findMenuByPath, findRootMenuByPath } from '@vben/utils';
 
 import { useNavigation } from './use-navigation';
 
@@ -86,6 +86,9 @@ function useMixedMenu() {
    * @param mode 菜单模式
    */
   const handleMenuSelect = (key: string, mode?: string) => {
+    if (findMenuByPath(menus.value, key)?.hideChildrenInMenu) {
+      return;
+    }
     if (!needSplit.value || mode === 'vertical') {
       navigation(key);
       return;
@@ -115,6 +118,9 @@ function useMixedMenu() {
    * @param parentsPath 父级路径
    */
   const handleMenuOpen = (key: string, parentsPath: string[]) => {
+    if (findMenuByPath(menus.value, key)?.hideChildrenInMenu) {
+      return;
+    }
     if (parentsPath.length <= 1 && preferences.sidebar.autoActivateChild) {
       navigation(
         defaultSubMap.has(key) ? (defaultSubMap.get(key) as string) : key,

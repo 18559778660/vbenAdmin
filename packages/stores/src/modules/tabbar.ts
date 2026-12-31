@@ -457,6 +457,38 @@ export const useTabbarStore = defineStore('core-tabbar', {
     },
 
     /**
+     * 按当前路由的固定标记同步已打开标签。
+     * 菜单取消固定后，旧标签不能继续沿用会话里的钉住状态。
+     * @param tabs 当前仍需固定的路由
+     */
+    syncAffixTabs(tabs: RouteRecordNormalized[]) {
+      const affixKeys = new Set(tabs.map((tab) => getTabKey(tab)));
+      const affixPaths = new Set(tabs.map((tab) => tab.path));
+      const affixNames = new Set(
+        tabs.map((tab) => tab.name).filter((name) => !!name),
+      );
+
+      this.tabs = this.tabs.map((tab) => {
+        const shouldAffix =
+          affixKeys.has(getTabKeyFromTab(tab)) ||
+          affixPaths.has(tab.path) ||
+          (!!tab.name && affixNames.has(tab.name));
+        if (!!tab.meta?.affixTab === shouldAffix) {
+          return tab;
+        }
+        return {
+          ...tab,
+          meta: {
+            ...tab.meta,
+            affixTab: shouldAffix,
+          },
+        };
+      });
+
+      this.setAffixTabs(tabs);
+    },
+
+    /**
      * @zh_CN 更新菜单列表
      * @param list
      */
