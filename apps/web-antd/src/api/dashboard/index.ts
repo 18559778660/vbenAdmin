@@ -15,6 +15,14 @@ export namespace DashboardApi {
     dailyLabels: string[];
     dailyOrderCounts: number[];
     dailyAmounts: number[];
+    countryStats: HomeCountryStat[];
+  }
+
+  export interface HomeCountryStat {
+    code: string;
+    name: string;
+    orderCount: number;
+    amount: number;
   }
 }
 

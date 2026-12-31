@@ -851,14 +851,25 @@ onMounted(async () => {
           <div class="text-muted-foreground mt-1 text-xs">必填，6-20 位</div>
         </FormItem>
         <FormItem label="头像">
-          <Upload
-            :before-upload="beforeAvatarUpload"
-            :max-count="1"
-            :show-upload-list="false"
-            accept="image/png,image/jpeg,image/gif,image/webp"
-          >
-            <Button type="primary">上传单张图片</Button>
-          </Upload>
+          <div class="flex items-center gap-3">
+            <img
+              v-if="userForm.avatar"
+              :src="userForm.avatar"
+              alt="当前头像"
+              class="size-16 rounded-full object-cover"
+            />
+            <span v-else class="text-muted-foreground text-sm">未上传</span>
+            <Upload
+              :before-upload="beforeAvatarUpload"
+              :max-count="1"
+              :show-upload-list="false"
+              accept="image/png,image/jpeg,image/gif,image/webp"
+            >
+              <Button type="primary">
+                {{ userForm.avatar ? '重新上传' : '上传单张图片' }}
+              </Button>
+            </Upload>
+          </div>
         </FormItem>
       </Form>
       <template #footer>

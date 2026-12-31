@@ -1,4 +1,4 @@
-import { initPreferences } from '@vben/preferences';
+import { initPreferences, updatePreferences } from '@vben/preferences';
 import { unmountGlobalLoading } from '@vben/utils';
 
 import { overridesPreferences, preferencesExtension } from './preferences';
@@ -19,6 +19,8 @@ async function initApplication() {
     namespace,
     overrides: overridesPreferences,
   });
+  // 站内通知没有数据来源，右上角铃铛保持关闭。缓存里的旧开关也一并关掉。
+  updatePreferences({ widget: { notification: false } });
 
   // 启动应用并挂载
   // vue应用主要逻辑及视图

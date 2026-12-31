@@ -26,6 +26,9 @@ export const overridesPreferences = defineOverridesPreferences({
   copyright: {
     enable: false,
   },
+  widget: {
+    notification: false,
+  },
 });
 
 export const preferencesExtension =
