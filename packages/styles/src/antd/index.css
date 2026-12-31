@@ -7,6 +7,22 @@
   color: inherit;
 }
 
+/*
+ * Card 的 margin: 0 写在 Tailwind utilities 之外，页面上的 mb-4 / mt-4 会被盖掉，
+ * 筛选区和列表区就会贴在一起。这里把卡片间距类重新生效。
+ */
+.ant-card.mb-4 {
+  margin-bottom: calc(var(--spacing) * 4);
+}
+
+.ant-card.mb-5 {
+  margin-bottom: calc(var(--spacing) * 5);
+}
+
+.ant-card.mt-4 {
+  margin-top: calc(var(--spacing) * 4);
+}
+
 .ant-btn {
   .anticon {
     display: inline-flex;
